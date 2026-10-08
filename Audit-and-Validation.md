@@ -2,6 +2,16 @@
 
 旧仓库历史审计不自动认证新仓库发布。Bootstrap 分支、镜像标签、单元测试或 CI 绿色均不单独构成完整发布证明。
 
-本轮已进行隔离存储 Compose 结构与 HTTPS 启动检查，但源码仍在持续更新，最终精确提交、完整 API/数据库、五节点、升级回退、浏览器和审查证据尚须汇总。不得据此执行生产迁移。
+最终开发机验证针对 `07ab30726ddbd1924e9b841db693f710fb7faef0`，合并 main `8a6e30975c109d6f59763dbc5f43e33935e71bd6` 与之完全同树。CI 仅轻量检查，完整验证不放进 CI。
+
+- Gin 默认/API 黑盒：SQLite、MySQL 均通过。
+- 五节点私有 CA 矩阵：SQLite 259.84 秒、MySQL 281.21 秒，均通过。
+- 真实业务、进程停写、Nginx 维护、完整 Go race 检查通过；SQLite/MySQL Compose 部署检查通过。
+- 真实原生升级及回退：SQLite 768.07 秒、MySQL 804.33 秒，均通过。
+- Nginx UA/空上游耗时的四项真实测试通过；冷编译限 1 CPU / 1 GiB，未发生 OOM。
+- Go JSON 测试日志中的 586 个 pass 事件、15 个 skip 事件涉及 28 个包；事件数不是测试定义数，不能与旧 Python 测试数量直接等同。
+- 分类页真实浏览器隔离测试中，即使观测脚本下载不返回，目录仍可显示；不是特斯拉车机弱网验收。
+
+生产迁移于 2026-10-09 完成，数据保持证据见 [[发布与迁移|Release-and-Database-Migrations]]。EVOXT 预发布按本轮明确授权跳过，未运行、未启动 CD，不能把它计为通过。
 
 [源仓库验证边界](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/validation-and-promotion.md)；[测试变更清单](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/storage-test-retirement.md)。
