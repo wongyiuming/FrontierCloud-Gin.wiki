@@ -21,3 +21,4 @@
 - [[EVOXT 预发布 CD|Staging-CD]]
 - [[命令参考|Command-Reference]]
 - [[验证证据|Audit-and-Validation]]
+- [[目录改名恢复与车机首屏诊断|Rename-Recovery-and-First-Load]]
