@@ -5,7 +5,9 @@
 开发机源码、真实 Nginx UA、TLS 浏览器、完整业务/Go race、Gin 原生 API
 （SQLite/MySQL）门禁全部通过；恢复调度额外 Linux race 10 轮通过（16.543 秒）。
 [源码 CI #22](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/37972206747)、
-运行契约及仓库策略均成功；镜像编译 #3 和 GitHub Codex 自动审查仍在执行。
+运行契约及仓库策略均成功；[镜像编译 #3](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/37972206801)
+于 02:18:34（北京时间）成功完成，三个组件随后经独立匿名 registry 查询确认
+完整 SHA、来源、平台、schema 与内容 digest。GitHub Codex 自动审查仍在执行。
 新预发布未开始：首次受控引导仍需独立授权，main-only CD 密钥隔离必须手动配置。
 因此当前禁止合并或升级生产，不将源码修复等同于外部安全设置已经生效。
 
@@ -31,6 +33,16 @@ dev CI、公开镜像及 EVOXT CD 验收；[PR #5](https://github.com/wongyiumin
 继续修复发布。此授权不能绕过 PR、精确 CI、预发布或自动审查门禁。
 
 ## 两类 CI 的边界
+
+当前 `5d24dde` 已公开但尚未部署的 amd64 runtime digest：
+
+| 组件 | digest |
+| --- | --- |
+| Web | `sha256:d1f5cf7cfbd0f00626123f9cdf9c96e390e1f75e2c49cdfb0d9517d9ab71ee1e` |
+| updater | `sha256:9416eb10686444e3b448487b4372e53f6015b9d41e70ec5e4e1af42fc95c402f` |
+| Nginx | `sha256:1f34c9e3f1342bfd5f358063c6c96168680aad8a4e266263e58afd330a1d7f60` |
+
+这不是预发布或生产安装证明；新的可信 CD 入口仍未启用。
 
 本轮精确 `5719d24`：
 
