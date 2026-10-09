@@ -2,16 +2,17 @@
 
 ## Current release checkpoint
 
-The local candidate is `af859dff505135ce352098d0dd8cda7924108071`.
+The local candidate is `1041d537f0f7a7dbe1fe3884e7380e4e149b4db8`.
 Development-host acceptance is in progress; it has not been pushed to dev,
 published, installed on staging, merged or deployed to production.
-Local unittest discovery ran 165 cases: 163 passed, two fixture-dependent
+Local unittest discovery ran 184 cases: 182 passed, two fixture-dependent
 classes skipped. Real Gin/SQLite/MySQL and Nginx fixtures run separately on the
 development host; these skips are not platform exclusions or backend passes.
 Lightweight policy and six frontend smoke drivers passed. The new source uses
 automatic job-scoped GitHub tokens, not a personal PAT. Tests verify that an
 old PAT is ignored and cannot substitute for a missing automatic token.
-Development-host gates for preceding `2a6548a` remain separate evidence; they
+The candidate also adds 17 first-bootstrap regressions and nine CI-budget
+checks. Development-host gates for preceding `af859df` remain separate evidence; they
 are not acceptance of this newer fixed candidate.
 
 The preceding `5d24ddeaa8d084807755a4c81fc00569a83f9740` passed full development
@@ -88,14 +89,34 @@ such authorized writers. Source tests cannot configure or certify these
 external settings, nor prove an authenticated upload works before a real run.
 
 The new workflow must exist on default main before normal workflow_run
-activation. Initial bootstrap needs a separately authorized trusted operator
-path; no fake GitHub environment, dev credentialed workflow, premature merge,
-direct main write or re-enabled historical source-only notifier is acceptable.
+activation. The owner has explicitly authorized one image-only CI entry for
+existing **PR #5**. After development acceptance and exact successful source CI,
+only an owner-applied `bootstrap:<full dev SHA>` label starts its proof. Owner
+actor/sender, current PR/head/base/merge refs, latest source run/attempt and the
+first matching authorization run remain bound. Only that run's newest owner
+attempt can recover; relabel-triggered duplicate runs and future PRs cannot.
+Read-only parallel compilation exports OCI data; only an isolated REST publisher
+gets automatic package write. Its PR workflow snapshot is explicitly authorized
+candidate code, not immutable-main code. The entry has no signing secret,
+Environment, PAT or deployment job, and cannot upgrade production.
+
+Actual source-head metadata and the workflow's PR merge snapshot are separate
+SHAs. Source tests do not prove the first real GitHub context or public images;
+record the completed run and three anonymous digests first. A separately
+authorized operator wakeup must preserve staging HMAC/replay/image/current-CI
+gates, and live staging acceptance must still precede merging PR #5. No fake
+GitHub environment, premature merge, direct main write or re-enabled historical
+source-only notifier is acceptable. Closing/merging PR #5 retires this exception.
 See [activation details](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/staging-cd.md).
-Initial default-main publication bootstrap is still unresolved; this source
-change does not itself activate a dev-only `workflow_run` file.
-External configuration and authenticated new-publication acceptance remain
-pending; source implementation is not evidence that this boundary is active.
+The normal event chain is not active until default-main promotion. External
+configuration and actual new-publication acceptance remain pending.
+
+The repository access audit found zero collaborators and no deploy keys; only
+the human owner can contribute. The owner explicitly retains **ChatGPT Codex
+Connector** as an authorized application exception. Its access was not changed,
+and no new rule blocking it was installed. Public read access is not public
+push access. Main-only signing Environment setup is reported complete by the
+operator, not certified by source tests.
 
 ## Public images and safe fallback
 
