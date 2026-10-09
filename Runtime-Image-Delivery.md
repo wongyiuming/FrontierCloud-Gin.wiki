@@ -2,8 +2,15 @@
 
 2026-10-09 候选 `05617629dc8f1bbb6cf029d24724d6f6b142d3b0` 已完成
 开发机全门禁、dev CI、公开镜像与 EVOXT 首次桥接 CD 验收；
-[PR #5](https://github.com/wongyiuming/FrontierCloud-Gin/pull/5) 尚待自动审查及合并。
+[PR #5](https://github.com/wongyiuming/FrontierCloud-Gin/pull/5) 自动审查发现两条
+上传恢复 P1（最大预算耗尽导致轮转饥饿、stat404 与后续普通 delete 之间的
+发布竞态），当前不得晋升 main 或部署生产，修复后须重跑精确新 SHA 门禁。
+下列数字只记录此候选真实完成的测试，不是无漏洞认证。
 生产不会随预发布自动升级。浏览器媒体加密基础不包含在候选中。
+
+维护者后续授权：修复版预发布完整验收后，由助手从生产 Admin GUI 发起
+主节点升级，再执行业务回归及 DNSPup 九节点公开安全配置检查；测试失败
+继续修复发布。此授权不能绕过 PR、精确 CI、预发布或自动审查门禁。
 
 ## 两类 CI 的边界
 
