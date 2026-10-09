@@ -14,6 +14,6 @@
 
 生产迁移于 2026-10-09 完成，数据保持证据见 [[发布与迁移|Release-and-Database-Migrations]]。EVOXT 预发布按本轮明确授权跳过，未运行、未启动 CD，不能把它计为通过。
 
-随后维护者另行授权启动预发布。2026-10-09 09:40（北京时间），真实 dev CI 成功事件已完成 EVOXT 签名通知、构建期间事件等待、精确提交部署和升级器自交接。当前预发布业务及升级器均为 `7051c3da71b7d1d1a13a4f0dcbb136f617e71dfd`，日志成功、就绪及音乐页 200；这不追溯改变此前生产切换的豁免记录。见 [[EVOXT 预发布 CD|Staging-CD]]。
+随后维护者另行授权启动预发布。2026-10-09 09:40（北京时间），真实 dev CI 成功事件已完成 EVOXT 签名通知、构建期间事件等待、精确提交部署和升级器自交接。当时预发布业务及升级器均为 `7051c3da71b7d1d1a13a4f0dcbb136f617e71dfd`，日志成功、就绪及音乐页 200；这不追溯改变此前生产切换的豁免记录。后续安全版本的完整开发机、CI、CD 与发布证据见 [[公开网站安全基线|Public-Security-Baseline]]。见 [[EVOXT 预发布 CD|Staging-CD]]。
 
 [源仓库验证边界](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/validation-and-promotion.md)；[测试变更清单](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/storage-test-retirement.md)。
