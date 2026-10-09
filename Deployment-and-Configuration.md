@@ -8,4 +8,4 @@
 
 参考 [.env.storage.example](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/.env.storage.example) 与[存储部署契约](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/storage-appliance.md)。提供证书域名和高位端口（默认 8443）；禁止存储端占用 80/443。生成配对包后五分钟内在主节点导入。
 
-部署助手从指定提交的 Git archive 构建 Web 镜像，随后 `--no-build` 启动；不得将未提交代码贴上已发布 SHA。
+新版部署助手先按指定完整 SHA 查询公开 GHCR 镜像，验证 manifest digest、平台、来源及运行标签，使用不可变 digest 拉取，再 `--no-build` 启动。只有明确确认该版本不存在时才回退到指定提交的 Git archive 本地构建；网络错误、认证失败或完整性错误不可冒充不存在。不得将未提交代码贴上已发布 SHA。版本与验收边界见 [[公开镜像交付|Runtime-Image-Delivery]]。
