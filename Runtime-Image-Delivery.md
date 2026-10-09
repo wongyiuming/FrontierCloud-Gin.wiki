@@ -2,20 +2,29 @@
 
 ## Current release checkpoint
 
-The local candidate is `3a4eec517142b6ebaa2cbe78270cf00441ed4508`.
+The local candidate is `af859dff505135ce352098d0dd8cda7924108071`.
 Development-host acceptance is in progress; it has not been pushed to dev,
 published, installed on staging, merged or deployed to production.
-Local unittest discovery ran 161 cases: 159 passed, two fixture-dependent
+Local unittest discovery ran 165 cases: 163 passed, two fixture-dependent
 classes skipped. Real Gin/SQLite/MySQL and Nginx fixtures run separately on the
 development host; these skips are not platform exclusions or backend passes.
-Lightweight policy and frontend smoke checks passed.
+Lightweight policy and six frontend smoke drivers passed. The new source uses
+automatic job-scoped GitHub tokens, not a personal PAT. Tests verify that an
+old PAT is ignored and cannot substitute for a missing automatic token.
+Development-host gates for preceding `2a6548a` remain separate evidence; they
+are not acceptance of this newer fixed candidate.
 
 The preceding `5d24ddeaa8d084807755a4c81fc00569a83f9740` passed full development
 gates, [source CI #22](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/37972206747)
 and [image publication #3](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/37972206801).
 Independent anonymous registry proofs verified all three exact-SHA images.
 Automatic GitHub Codex review then identified a P1 dev-workflow package-writer
-boundary and a P2 independent-runner queue deadline. That revision is not
+boundary and a P2 independent-runner queue deadline. The operator subsequently
+accepted a repository-workflow-writer trust model instead of maintaining a
+separate personal publication token. This does not grant anonymous public
+readers push access or claim to isolate every authorized workflow writer from
+package writes. The newer source addresses the completed-event queue race.
+The preceding revision is not
 authorized for promotion. Its successful builds are not staging acceptance.
 
 [PR #5](https://github.com/wongyiuming/FrontierCloud-Gin/pull/5) remains open.
@@ -34,13 +43,15 @@ Normal delivery is:
 1. Bounded development-host acceptance of a fixed source commit.
 2. Push dev; lightweight source CI retains its three-minute hard limit.
 3. A completed successful source CI event invokes immutable default-main
-   publication code. A trusted credential-free plan verifies exact source CI,
+   publication code. A trusted read-only plan verifies exact source CI,
    original attempt, current HEAD and existing anonymous image digests.
-4. Credential-free parallel GitHub jobs compile Go and export OCI image data.
+4. Parallel GitHub jobs without package-write credentials compile Go and export
+   OCI image data.
    Each compilation job has its separate ten-minute deadline. No fleet,
    real databases, browsers or business acceptance runs there.
-5. Isolated main publication jobs validate bounded OCI data and publish only
-   that source SHA tag. They never execute candidate scripts, Dockerfiles,
+5. Isolated main publication jobs use automatic `GITHUB_TOKEN` with
+   `packages: write`, validate bounded OCI data and publish only that source
+   SHA tag. Each publisher has a three-minute limit. They never execute candidate scripts, Dockerfiles,
    extracted executables or containers while holding package credentials.
 6. A separate main-only signing job verifies the trusted plan, all three
    completed publisher jobs and anonymous manifests, then wakes staging.
@@ -56,30 +67,33 @@ Go, Python or test sources. The first historical GitHub compilation measured
 
 ## External permission prerequisites
 
-Two Environments require exactly one deployment rule: Branch `main`:
+Only the CD signing Environment **`staging-cd-main`** requires the exact Branch
+`main` deployment rule. Its `STAGING_CD_SECRET` must match the separate EVOXT
+trigger service, not the Web container; never log it. Remove dev-accessible
+repository/organization copies of this signing key.
 
-| Environment | Secret |
-| --- | --- |
-| `native-image-publish-main` | `GHCR_PUBLISH_TOKEN` |
-| `staging-cd-main` | `STAGING_CD_SECRET` |
+Publication no longer requires `GHCR_PUBLISH_TOKEN` or a publisher Environment.
+GitHub automatically provides the isolated publisher's short-lived token.
+Plan, compile and notify jobs do not receive package-write permission. Each
+public Web/Updater/Nginx package must allow `FrontierCloud-Gin` Actions **Write**;
+do not remove this grant. Public pulls remain anonymous. If the old procedure
+removed package Actions access, restore this repository's Write grant first.
+An already created PAT or `native-image-publish-main` Environment may remain
+unreferenced; neither is consumed by the new workflow nor triggers deployment.
+Do not delete an existing IDE credential as part of this change.
 
-The classic package PAT uses `write:packages` plus implied read, short expiry
-and no `repo`, `workflow` or `delete:packages` scope. It is an account-level
-package credential, not a per-package token. The signing secret must match
-the separate EVOXT trigger service, not the Web container; never log it.
-
-Remove repository/organization copies of either secret. For all three public
-packages, disable inherited source-repository permissions and remove the
-repository Actions write grant, preserving owner Admin and public visibility.
-Default read-only GITHUB_TOKEN permissions alone are not a permission ceiling:
-a dev author could otherwise add a new workflow explicitly requesting write.
-Source tests cannot configure or certify these administrator settings.
+Repository workflow writers are trusted to request writes in another workflow.
+Default read permissions and our publisher's SHA checks are not an ACL against
+such authorized writers. Source tests cannot configure or certify these
+external settings, nor prove an authenticated upload works before a real run.
 
 The new workflow must exist on default main before normal workflow_run
 activation. Initial bootstrap needs a separately authorized trusted operator
 path; no fake GitHub environment, dev credentialed workflow, premature merge,
 direct main write or re-enabled historical source-only notifier is acceptable.
 See [activation details](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/staging-cd.md).
+Initial default-main publication bootstrap is still unresolved; this source
+change does not itself activate a dev-only `workflow_run` file.
 External configuration and authenticated new-publication acceptance remain
 pending; source implementation is not evidence that this boundary is active.
 
