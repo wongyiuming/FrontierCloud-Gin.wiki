@@ -21,8 +21,25 @@ main、PR 和外仓库不触发。独立的 `workflow_run` 工作流只发送签
 接收端为独立低权限 Go 服务（9443、64 MiB 上限、10% CPU 配额），通过
 HMAC-SHA256 校验通知，拒绝过期事件并持久化去重。systemd path 消费
 持久化事件后唤醒部署器，没有周期轮询或定时后备任务。GitHub Secret
-`STAGING_CD_SECRET` 的配置及真实 GitHub 事件链路尚待完成；不能把接收
-端的本地签名测试当作端到端 CD 已完成。
+`STAGING_CD_SECRET` 已配置；[真实 GitHub 通知](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/37867924168)
+成功唤醒了原生升级器。通知返回 202 只代表事件已持久化，不代表部署完成。
+
+构建期间到达的新 CI 事件等待此前的本地升级完成，最长 55 分钟，覆盖
+45 分钟构建和八分钟恢复窗口。等待读取专用、标签已核验的升级器控制卷
+日志，不依赖交接期间被替换的 web/updater 容器，也不轮询 GitHub。
+[PR #3](https://github.com/wongyiuming/FrontierCloud-Gin/pull/3) 已通过测试并合并；
+实际构建期间收到的后续成功 CI 已进入此等待链路。
+
+北京时间 2026-10-09 09:40 完成真实链路验收：
+
+- [dev CI #14](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/37870577111) 成功，工作流总耗时约十秒，没有重型编译或五节点验证。
+- [对应 CD 通知](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/37870594667) 成功；EVOXT 接收日志记录了该 CI 和精确 SHA。
+- 首次冷构建更新到 `4e32861` 后，等待中的通知正常消费并部署最新 `7051c3da71b7d1d1a13a4f0dcbb136f617e71dfd`。同目标重复唤醒返回 `changed=false`，未重复构建。
+- 持久化升级日志为 `state=success`、`phase=complete`，业务版本和升级器运行版本均为上述完整 SHA；本次后续缓存构建、替换和自交接共 84 秒。
+- HTTPS `/health/ready` 返回 200，数据库及 Redis 就绪；音乐页返回 200。升级期间的维护 503 不计为验收通过。
+- CD oneshot 已正常退出、结果成功，旧 timer 禁用。生产主节点和两个存储节点仍为 `8a6e309`，没有被预发布升级器替换。
+
+以上验证的是事件触发、排队、固定版本部署与服务恢复，不等同于每个业务功能的全量回归，也不是生产升级授权。签名密钥的本地传递副本已删除，密钥值不记录在 Wiki 或应用源码。
 
 控制器复用原生升级器的维护、固定提交构建、持久化日志、自交接与故障
 恢复。构建限一个 CPU、1 GiB 内存且不额外使用 swap；失败不会自动解除
