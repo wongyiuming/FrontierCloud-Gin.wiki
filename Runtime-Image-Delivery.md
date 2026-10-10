@@ -12,8 +12,17 @@ It has been pushed to dev and passed
 [source CI #24](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38008961148).
 Owner-triggered image-only
 [bootstrap #2](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38008990397)
-passed its plan and is compiling. Real anonymous three-image proof, staging,
-main merge and production remain pending.
+completed all seven jobs successfully. Independent anonymous proof verified
+all three image digests. EVOXT native CD then completed in 24 seconds; current,
+target and updater runtime matched the candidate. Database stable-table hashes,
+all secret hashes and mount paths matched the pre-upgrade snapshot; production
+storage remained unchanged. Actual staging API acceptance uploaded one UUID
+32,044-byte WAV, verified Range bytes, renamed its directory, verified Admin
+and public catalog identity and complete bytes, then deleted only that fixture.
+HTTP/2, unique CSP nonces, security/error headers, discovery documents, relative
+Admin redirect and database/Redis readiness passed. This is not a claim of
+browser queue, WebRTC, TTL expiry or peer-storage end-to-end acceptance.
+Main merge and production remain pending.
 It changes only the REST publication helper, regression tests and delivery
 documentation, not the Go runtime, database schema, Dockerfiles or frontend.
 Local unittest discovery now ran 185 cases: 183 passed and two fixture-dependent
@@ -34,7 +43,8 @@ completed all three compilation jobs, but all publishers failed closed with
 `Foreign upload location`. The REST helper had assumed only the plural
 `/blobs/uploads/` form; GHCR also uses `/blobs/upload/`. The follow-up candidate
 accepts both inside the same repository and verified origin; real publication
-confirmation remains pending. No staging wakeup or deployment was performed.
+confirmation passed in bootstrap #2. No staging wakeup or deployment was
+performed for the failed preceding revision.
 Preceding local unittest discovery ran 184 cases: 182 passed, two fixture-dependent
 classes skipped. Real Gin/SQLite/MySQL and Nginx fixtures run separately on the
 development host; these skips are not platform exclusions or backend passes.
@@ -65,7 +75,7 @@ The operator has authorized a one-time controlled staging bootstrap, lossless
 storage-container updates and an updater-only production bridge, subject to
 their exact-source acceptance and rollback gates. No such production change
 has been performed. Production is still `8a6e30975c109d6f59763dbc5f43e33935e71bd6`;
-staging remains the historical `5719d24` installation.
+staging is now the accepted `a02b753` installation.
 
 ## Compilation stays on GitHub
 
@@ -139,7 +149,8 @@ GitHub environment, premature merge, direct main write or re-enabled historical
 source-only notifier is acceptable. Closing/merging PR #5 retires this exception.
 See [activation details](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/staging-cd.md).
 The normal event chain is not active until default-main promotion. External
-configuration and actual new-publication acceptance remain pending.
+configuration must remain correct; the first actual publication and staging
+acceptance have passed. Normal workflow_run activation awaits main promotion.
 
 The repository access audit found zero collaborators and no deploy keys; only
 the human owner can contribute. The owner explicitly retains **ChatGPT Codex
