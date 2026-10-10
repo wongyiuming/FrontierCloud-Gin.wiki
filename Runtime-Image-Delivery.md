@@ -2,9 +2,18 @@
 
 ## Current release checkpoint
 
-The local candidate is `1041d537f0f7a7dbe1fe3884e7380e4e149b4db8`.
-Development-host acceptance is in progress; it has not been pushed to dev,
-published, installed on staging, merged or deployed to production.
+The candidate is `1041d537f0f7a7dbe1fe3884e7380e4e149b4db8`.
+Its own complete development-host chain exited zero, including real Gin
+SQLite/MySQL APIs, TLS/browser tests, full Go race, Nginx maintenance/security
+headers and Linux scheduler/fairness race ten times. All 451 SDK source files
+matched; the last race took 16.674 seconds, peaked at 1.278 GiB and recorded
+zero OOM or resource-limit events under two CPUs/3 GiB/no swap.
+It has been pushed to dev and passed
+[source CI #23](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38007457883).
+The owner-authorized image-only
+[bootstrap #1](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38007510827)
+is running. Actual image proof and this candidate's staging acceptance remain
+pending; it has not been merged or deployed to production.
 Local unittest discovery ran 184 cases: 182 passed, two fixture-dependent
 classes skipped. Real Gin/SQLite/MySQL and Nginx fixtures run separately on the
 development host; these skips are not platform exclusions or backend passes.
