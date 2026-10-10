@@ -28,7 +28,12 @@ only after staging acceptance. Actual main is
 dev source. Its [source CI](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38009699929),
 runtime conformance and normal
 [workflow_run publication #4](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38009711383)
-passed. The real final-main updater fixture and production remain pending.
+passed. The first final-main updater fixture stopped during source validation,
+before replacement: its shared local clone referenced a host object directory
+not mounted into the controller. Old HTTPS Admin CI authorization had passed.
+The failed journal and evidence are retained unchanged; a fresh self-contained
+fixture is required. No production controller or application was changed.
+The real final-main updater fixture and production remain pending.
 It changes only the REST publication helper, regression tests and delivery
 documentation, not the Go runtime, database schema, Dockerfiles or frontend.
 Local unittest discovery now ran 185 cases: 183 passed and two fixture-dependent
