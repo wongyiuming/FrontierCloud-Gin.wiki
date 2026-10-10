@@ -2,8 +2,16 @@
 
 ## Current release checkpoint
 
-The candidate is `1041d537f0f7a7dbe1fe3884e7380e4e149b4db8`.
-Its own complete development-host chain exited zero, including real Gin
+The new local candidate is `a02b7533ed75c5b13c8ddd2cd86779f8518b9b67`.
+Its own development-host gates are running; it has not been pushed or published.
+It changes only the REST publication helper, regression tests and delivery
+documentation, not the Go runtime, database schema, Dockerfiles or frontend.
+Local unittest discovery now ran 185 cases: 183 passed and two fixture-dependent
+classes skipped. Twenty publication regressions passed, including singular GHCR
+upload locations and rejection of foreign origins, traversal and duplicate digest.
+
+The preceding `1041d537f0f7a7dbe1fe3884e7380e4e149b4db8` completed
+its own development-host chain with exit zero, including real Gin
 SQLite/MySQL APIs, TLS/browser tests, full Go race, Nginx maintenance/security
 headers and Linux scheduler/fairness race ten times. All 451 SDK source files
 matched; the last race took 16.674 seconds, peaked at 1.278 GiB and recorded
@@ -12,9 +20,12 @@ It has been pushed to dev and passed
 [source CI #23](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38007457883).
 The owner-authorized image-only
 [bootstrap #1](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38007510827)
-is running. Actual image proof and this candidate's staging acceptance remain
-pending; it has not been merged or deployed to production.
-Local unittest discovery ran 184 cases: 182 passed, two fixture-dependent
+completed all three compilation jobs, but all publishers failed closed with
+`Foreign upload location`. The REST helper had assumed only the plural
+`/blobs/uploads/` form; GHCR also uses `/blobs/upload/`. The follow-up candidate
+accepts both inside the same repository and verified origin; real publication
+confirmation remains pending. No staging wakeup or deployment was performed.
+Preceding local unittest discovery ran 184 cases: 182 passed, two fixture-dependent
 classes skipped. Real Gin/SQLite/MySQL and Nginx fixtures run separately on the
 development host; these skips are not platform exclusions or backend passes.
 Lightweight policy and six frontend smoke drivers passed. The new source uses
