@@ -22,7 +22,13 @@ and public catalog identity and complete bytes, then deleted only that fixture.
 HTTP/2, unique CSP nonces, security/error headers, discovery documents, relative
 Admin redirect and database/Redis readiness passed. This is not a claim of
 browser queue, WebRTC, TTL expiry or peer-storage end-to-end acceptance.
-Main merge and production remain pending.
+[PR #5](https://github.com/wongyiuming/FrontierCloud-Gin/pull/5) was merged
+only after staging acceptance. Actual main is
+`3a74a4e51aa25bb9e4aee53b6c81536d32a66e33`, whose tree equals the accepted
+dev source. Its [source CI](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38009699929),
+runtime conformance and normal
+[workflow_run publication #4](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38009711383)
+passed. The real final-main updater fixture and production remain pending.
 It changes only the REST publication helper, regression tests and delivery
 documentation, not the Go runtime, database schema, Dockerfiles or frontend.
 Local unittest discovery now ran 185 cases: 183 passed and two fixture-dependent
@@ -68,7 +74,7 @@ package writes. The newer source addresses the completed-event queue race.
 The preceding revision is not
 authorized for promotion. Its successful builds are not staging acceptance.
 
-[PR #5](https://github.com/wongyiuming/FrontierCloud-Gin/pull/5) remains open.
+[PR #5](https://github.com/wongyiuming/FrontierCloud-Gin/pull/5) is merged.
 PR titles/bodies use Chinese; code comments, Markdown and commit messages use
 English. Review uses configured GitHub automation within existing quota.
 The operator has authorized a one-time controlled staging bootstrap, lossless
@@ -148,9 +154,10 @@ gates, and live staging acceptance must still precede merging PR #5. No fake
 GitHub environment, premature merge, direct main write or re-enabled historical
 source-only notifier is acceptable. Closing/merging PR #5 retires this exception.
 See [activation details](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/staging-cd.md).
-The normal event chain is not active until default-main promotion. External
-configuration must remain correct; the first actual publication and staging
-acceptance have passed. Normal workflow_run activation awaits main promotion.
+The normal event chain is active after default-main promotion. External
+configuration must remain correct; actual first bootstrap publication, staging
+acceptance and the subsequent main workflow_run publication have passed. Future
+successful dev source CI events use this event chain, not a five-minute timer.
 
 The repository access audit found zero collaborators and no deploy keys; only
 the human owner can contribute. The owner explicitly retains **ChatGPT Codex
