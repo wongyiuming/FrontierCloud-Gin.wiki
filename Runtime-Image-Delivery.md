@@ -31,9 +31,15 @@ runtime conformance and normal
 passed. The first final-main updater fixture stopped during source validation,
 before replacement: its shared local clone referenced a host object directory
 not mounted into the controller. Old HTTPS Admin CI authorization had passed.
-The failed journal and evidence are retained unchanged; a fresh self-contained
-fixture is required. No production controller or application was changed.
-The real final-main updater fixture and production remain pending.
+The failed journal and evidence are retained unchanged. A second fixture had
+an overlong private test hostname and also stopped without reaching release.
+A new self-contained, short-hostname fixture then passed the actual complete
+A-to-B-to-C chain in 42.04 seconds: verified old Admin authorization, public
+image installation, controller handoff and maintenance release. Installed image
+digests matched; identity, all secrets and synthetic media hashes and managed
+catalog identity remained intact. All six fixture containers were stopped,
+with no OOM or manual journal edits. No production controller or application
+was changed. Production remains pending.
 It changes only the REST publication helper, regression tests and delivery
 documentation, not the Go runtime, database schema, Dockerfiles or frontend.
 Local unittest discovery now ran 185 cases: 183 passed and two fixture-dependent
@@ -230,8 +236,10 @@ local build; it was not reported as an image-pull-only deployment.
 Old production 8a forces source builds, so preloading images does not solve its
 one-core/RAM risk. A real development inspect-clone updater-only A-to-B bridge
 passed without changing Web/Nginx/Redis, identities, keys or fixture media.
-The final real-main A-to-B-to-C fixture, database-only backup/offsite receipt,
-production invariant checks and actual AdminGUI upgrade still must pass. Never
+The final real-main A-to-B-to-C fixture passed. A new 20,983,808-byte consistent
+SQLite production snapshot passed integrity and identity checks without media
+copying; offsite verification, production invariant checks and actual AdminGUI
+upgrade still must pass. Never
 fake an idle journal or bypass native release provenance.
 
 After actual production upgrade, run business and browser acceptance plus a
