@@ -238,8 +238,12 @@ one-core/RAM risk. A real development inspect-clone updater-only A-to-B bridge
 passed without changing Web/Nginx/Redis, identities, keys or fixture media.
 The final real-main A-to-B-to-C fixture passed. A new 20,983,808-byte consistent
 SQLite production snapshot passed integrity and identity checks without media
-copying; offsite verification, production invariant checks and actual AdminGUI
-upgrade still must pass. Never
+copying; its offsite copy and full readback SHA256 matched
+`5ea4d2a3fb8c88f6ed26ab2df30f10422594a10e0d8b5ffda1a9ea1762a34452`,
+and both were fsynced. Production source is canonical, tracked-clean and has no
+external Git alternates. The production controller remains unchanged; production
+invariant checks and actual AdminGUI upgrade still must pass. The last browser
+Admin attempt was blocked by Chrome; no safety barrier was bypassed. Never
 fake an idle journal or bypass native release provenance.
 
 After actual production upgrade, run business and browser acceptance plus a
