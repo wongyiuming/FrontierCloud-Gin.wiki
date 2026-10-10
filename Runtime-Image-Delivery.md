@@ -38,8 +38,9 @@ A-to-B-to-C chain in 42.04 seconds: verified old Admin authorization, public
 image installation, controller handoff and maintenance release. Installed image
 digests matched; identity, all secrets and synthetic media hashes and managed
 catalog identity remained intact. All six fixture containers were stopped,
-with no OOM or manual journal edits. No production controller or application
-was changed. Production remains pending.
+with no OOM or manual journal edits. At that fixture checkpoint no production
+controller or application had changed. The later production outcome is recorded
+below; development fixture success alone was not production acceptance.
 It changes only the REST publication helper, regression tests and delivery
 documentation, not the Go runtime, database schema, Dockerfiles or frontend.
 Local unittest discovery now ran 185 cases: 183 passed and two fixture-dependent
@@ -244,13 +245,100 @@ SQLite production snapshot passed integrity and identity checks without media
 copying; its offsite copy and full readback SHA256 matched
 `5ea4d2a3fb8c88f6ed26ab2df30f10422594a10e0d8b5ffda1a9ea1762a34452`,
 and both were fsynced. Production source is canonical, tracked-clean and has no
-external Git alternates. The production controller remains unchanged; production
-invariant checks and actual AdminGUI upgrade still must pass. The operator opened
+external Git alternates. At the initial production checkpoint the controller
+remained unchanged and the actual AdminGUI upgrade was pending. The operator opened
 the authenticated AdminGUI successfully. Its genuine GitHub verification showed
 zero of sixty anonymous API requests remaining, with a reported reset at
 09:27:57 Beijing time on 2026-10-10. The controller bridge stopped in public
 preflight before any container change. No safety barrier, rate-limit backoff or
 release provenance check was bypassed. Never fake an idle journal.
+
+After the genuine quota reset, the authorized updater-only bridge completed.
+Only the controller was recreated with its verified bridge image; the original
+image and exact private configuration were retained. The application still ran
+8a until the operator clicked the enabled production AdminGUI upgrade button.
+The normal native upgrade completed from 09:32:02 to 09:32:23 Beijing time on
+2026-10-10 (21 seconds). GUI progress reached 100% / success. Current, target,
+Web and updater runtime matched main `3a74a4e51aa2`; maintenance was released.
+Installed Web/updater/Nginx image digests matched the verified public main
+manifests. Previous `8a6e30975c10` remains the native rollback target.
+
+Before creating acceptance fixtures, read-only transactional fingerprints
+matched the pre-upgrade baseline exactly: identity, 1,306 managed objects,
+2,180 local objects, 1,193 lyric links, 587 preferences, six visibility rows,
+five retained relationships, three storage policies, three permanent whitelist
+entries, karaoke tables and schema markers/journal. Every existing secret
+fingerprint matched, including AdminKey. No existing media payload was copied
+or hashed; this is metadata preservation evidence, not a new 24 GB byte audit.
+
+Actual production API acceptance uploaded one unique 32,044-byte synthetic WAV
+to each of Master-local, EVOXT Direct and RN Relay storage. It verified the
+reserved member and object identity, byte-exact HTTP Range before and after
+directory rename, the renamed Admin/public catalog identity, and deletion of
+only each confirmed UUID fixture. Direct requests used a separate cookie-free
+client and only the approved storage HTTPS origin. All three passed, with
+unchanged relationship identity. A second stable-table/secret comparison after
+fixture cleanup again matched the pre-upgrade baseline, with zero reservations.
+
+Bounded public probes confirmed single canonical security headers, fresh nonce
+CSP without script eval/inline-handler exceptions, no-store HTML, hidden exact
+Nginx version, four unauthenticated Admin reads denied with 401, retained 404
+headers, a relative Admin canonical redirect and public-only robots/sitemap.
+An initial operator assertion incorrectly expected an explicit Admin robots
+line; source and live output showed the stricter all-API denial with three
+landing-page exceptions. Correcting that assertion passed; no source policy
+was relaxed. This is a limited security regression, not penetration certification.
+
+The source checkout intentionally remains at 8a: the native controller fetches
+and uses exact immutable commits without changing the working tree. Installed
+image labels and the native journal, not checkout HEAD, identify the live version.
+Do not run an old Compose configuration to supersede the native upgrade.
+At 09:35:16 the host had 3.9 GiB disk available, 584 MiB available RAM, and the
+Web container used about 76 MiB / 512 MiB. This brief sample is not a sustained
+load benchmark. New container logs had no matched panic/OOM/error diagnostics;
+the Nginx configuration passed and included User-Agent logging.
+
+### Fresh production DNSPup result
+
+The actual nine-node public check completed at 09:33:09 Beijing time on
+2026-10-10, after the GUI upgrade. Its score was **70**, not the earlier 71.
+Report the items rather than substituting a score for evidence:
+
+| Item | Before upgrade, 09:19:21 | After upgrade, 09:33:09 |
+| --- | --- | --- |
+| Security response headers | 5/6, no CSP | 6/6, nonce CSP |
+| HTTP configuration | 4/7 | 6/7 |
+| HTTP / ALPN | HTTP/1.1 / http/1.1 | HTTP/2.0 / h2 |
+| Exact server version | nginx/1.30.4 | nginx |
+| Public standards | 0/3 | 2/3, robots and sitemap |
+| HTTP status / sampled response | 200 / 721 ms | 200 / 760 ms |
+| Registration lookup | Returned registration | Lookup unavailable |
+
+The changed external registration lookup coincides with the lower aggregate
+score; the scoring weights were not audited, so no exact causal allocation is
+claimed. The actual tested application configuration items improved.
+Nine parallel nodes were scheduled, but the service ended some waiting peers
+after each winning probe; this is not nine independently complete reports.
+
+Remaining nongreen items have explicit boundaries. HSTS already lasts one year;
+includeSubDomains is withheld until every subdomain is audited, not because
+HTTPS on the main site is optional. security.txt remains 404 because no real
+monitored disclosure contact was supplied. DNSSEC/CAA are external DNS tasks,
+not changed by this binary update. The owner confirmed no mail business; MX is
+not needed for playback, but optional Null MX/SPF -all/DMARC reject would reduce
+domain impersonation regardless of traffic size. CDN/WAF/Anycast are optional
+architectural defenses, not proof of an application vulnerability. Unavailable
+registration/archive lookups are third-party evidence gaps, not data loss.
+The Let's Encrypt OCSP retirement and authoritative references remain in
+`docs/public-security-baseline.md`; do not enable a nonexistent responder.
+No DNS/account changes were made merely to raise the score.
+
+Real automatic reservation expiry/live-writer fairness were exercised on the
+bounded development fixtures. The production API check did not wait the actual
+30-minute reservation TTL and must not be described as a production expiry
+pass. Browser queue, mainland/mobile conditions and account/captcha paths are
+separate from the three-site synthetic API result. Browser encryption is not
+integrated or included in the installed release.
 
 ## Scoped storage protocol update, not version synchronization
 
