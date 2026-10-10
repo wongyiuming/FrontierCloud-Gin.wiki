@@ -90,9 +90,12 @@ PR titles/bodies use Chinese; code comments, Markdown and commit messages use
 English. Review uses configured GitHub automation within existing quota.
 The operator has authorized a one-time controlled staging bootstrap, lossless
 storage-container updates and an updater-only production bridge, subject to
-their exact-source acceptance and rollback gates. No such production change
-has been performed. Production is still `8a6e30975c109d6f59763dbc5f43e33935e71bd6`;
-staging is now the accepted `a02b753` installation.
+their exact-source acceptance and rollback gates. Production Master is still
+`8a6e30975c109d6f59763dbc5f43e33935e71bd6`; EVOXT preproduction is the accepted
+`a02b753` installation. The two production storage appliances were separately
+updated to fixed main `3a74a4e` with operator approval; see the scoped storage
+protocol update below. This is not a preproduction Master deployment or a
+production Master upgrade.
 
 ## Compilation stays on GitHub
 
@@ -242,9 +245,57 @@ copying; its offsite copy and full readback SHA256 matched
 `5ea4d2a3fb8c88f6ed26ab2df30f10422594a10e0d8b5ffda1a9ea1762a34452`,
 and both were fsynced. Production source is canonical, tracked-clean and has no
 external Git alternates. The production controller remains unchanged; production
-invariant checks and actual AdminGUI upgrade still must pass. The last browser
-Admin attempt was blocked by Chrome; no safety barrier was bypassed. Never
-fake an idle journal or bypass native release provenance.
+invariant checks and actual AdminGUI upgrade still must pass. The operator opened
+the authenticated AdminGUI successfully. Its genuine GitHub verification showed
+zero of sixty anonymous API requests remaining, with a reported reset at
+09:27:57 Beijing time on 2026-10-10. The controller bridge stopped in public
+preflight before any container change. No safety barrier, rate-limit backoff or
+release provenance check was bypassed. Never fake an idle journal.
+
+## Scoped storage protocol update, not version synchronization
+
+Storage does not follow every Master release. UI, CI, image-publication and
+ordinary Master business changes alone are not reasons to update appliances.
+The difference from deployed `8a6e309` to `3a74a4e` includes a real storage
+protocol change required for interrupted-upload recovery: authenticated
+`POST /internal/v1/storage-control/upload-absence`, exclusive-lock absence
+proof, durable per-upload-generation fences and capability admission checks
+immediately before storage reservation. Existing files are never deleted by
+absence proof. Dead storage stages are reconciled during normal service, not
+only during startup. Older storage remains usable for normal uploads/reads,
+but cannot safely authorize the new Master's empty expired-upload release;
+recovery defers instead of falling back to destructive deletion.
+
+The operator explicitly authorized appliance updates. EVOXT Direct and RN Relay
+now run the independently verified public main Web image at
+`sha256:7f6900b13b1da106b1726cf62246a0d27746d29fdc8e616fd02b70d5b3700c5c`.
+Each update pulled the exact digest and cloned only its existing storage Web
+container configuration. Original images/configurations and database-only
+consistent snapshots were retained. Data mounts, TLS, high ports, resource/
+security settings, identity, relationship and secret hashes were preserved.
+Stable media catalogs remained seventeen objects on EVOXT and ten on RN.
+Public verified HTTPS readiness passed. All other running container IDs and
+start times remained unchanged, including EVOXT preproduction and Cloudreve.
+No media was copied or deleted; no Compose init or global prune was run.
+
+For future explicitly needed appliance updates, select an accepted exact main
+SHA; do not blindly follow every main merge. Fetch that source and check out
+the fixed SHA. Change only `FRONTIERCLOUD_REVISION` in the existing `.env` to
+the same SHA, preserving endpoint, data paths, credentials and Compose project.
+Then, from `/opt/frontiercloud-storage/repo`:
+
+```bash
+bash scripts/build-native-images.sh <accepted-full-SHA> web-only
+docker compose --env-file ../.env -p frontiercloud-storage \
+  -f docker-compose.storage.yaml up -d --no-build --wait --wait-timeout 120
+```
+
+The preparation script verifies and pulls public images first. Only confirmed
+image absence permits immutable-source local compilation; network/auth/proof
+failure is not a build fallback. Bare `git pull` and `compose up` do not update
+the fixed image SHA. Never use `down -v`, recreate secrets or re-pair an existing
+appliance just to change its binary. Verify stable identity, catalog, pairing,
+mounts, HTTPS readiness and actual image revision after an update.
 
 After actual production upgrade, run business and browser acceptance plus a
 fresh DNSPup nine-node public baseline scan. That scan is not a penetration-test
