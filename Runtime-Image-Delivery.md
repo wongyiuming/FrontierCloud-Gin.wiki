@@ -2,8 +2,18 @@
 
 ## Current release checkpoint
 
-The new local candidate is `a02b7533ed75c5b13c8ddd2cd86779f8518b9b67`.
-Its own development-host gates are running; it has not been pushed or published.
+The current candidate is `a02b7533ed75c5b13c8ddd2cd86779f8518b9b67`.
+Its own complete development-host chain exited zero: source/policy, real OCI,
+Nginx UA, TLS/browser, real MySQL/Redis business, full Go race, maintenance and
+security headers, Gin SQLite/MySQL black-box APIs and Linux fairness race ten
+times. All 451 copied SDK files matched; the last race took 17.474 seconds and
+peaked at 1.278 GiB, with zero OOM/resource-limit events.
+It has been pushed to dev and passed
+[source CI #24](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38008961148).
+Owner-triggered image-only
+[bootstrap #2](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38008990397)
+passed its plan and is compiling. Real anonymous three-image proof, staging,
+main merge and production remain pending.
 It changes only the REST publication helper, regression tests and delivery
 documentation, not the Go runtime, database schema, Dockerfiles or frontend.
 Local unittest discovery now ran 185 cases: 183 passed and two fixture-dependent
