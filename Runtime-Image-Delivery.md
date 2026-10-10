@@ -336,9 +336,15 @@ No DNS/account changes were made merely to raise the score.
 Real automatic reservation expiry/live-writer fairness were exercised on the
 bounded development fixtures. The production API check did not wait the actual
 30-minute reservation TTL and must not be described as a production expiry
-pass. Browser queue, mainland/mobile conditions and account/captcha paths are
-separate from the three-site synthetic API result. Browser encryption is not
-integrated or included in the installed release.
+pass. In a separate real production browser tab, the operator selected track
+08 (four-minute-two-second Chang Zheng), observed advancing synchronized lyrics
+and playback through its natural end, and confirmed the normal transition to
+09 (Hou Chuang). No console warnings/errors were captured. Only the new
+acceptance tab was closed; existing user playback tabs were untouched. This
+proves that one direct-selected 08-to-09 playback on the current network,
+not natural 07-to-08 or mainland/mobile worst-case behavior. Those conditions
+and account/captcha paths remain separate from the three-site synthetic API
+result. Browser encryption is not integrated or included in the installed release.
 
 ## Scoped storage protocol update, not version synchronization
 
