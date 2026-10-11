@@ -124,3 +124,5 @@ CERTIFICATE_ACME_DIRECTORY=https://acme-v02.api.letsencrypt.org/directory
 先从公网验证并删除无害的验证目录探针，再在 Nodes 查询，验证方式应显示 `shared_http01`。这时申请和续期由主节点控制，证书服务不占用 80；只创建本次最多 512 字节的 0644 令牌，不覆盖已有文件或符号链接。完成、失败、取消时仅清理本任务的验证文件；重启仅清理与私有日志中哈希一致的令牌，保留被替换或来源不明的文件。现有 HTTP 服务持续运行。未配置复用时，端口占用会明确报错并保留原证书；本接口不接收 DNS 凭据或远程路径。
 
 完整安装、回收、失败代码及恢复边界见[证书控制契约](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/storage-certificate-control.md)。以上是待审核版本配置，不表示生产存储已经升级。
+
+开发验收：[PR #9](https://github.com/wongyiuming/FrontierCloud-Gin/pull/9)，dev `3049be83f55b376a959f6e631b96ccc1913ff6ac`。SQLite / MySQL 两套真实五节点矩阵均执行并通过，零跳过；每个 Web 限制 1 CPU，业务完成后的五秒恢复样本最高为单核 4.821%。Chromium 证书控制、共享入口显示、手机布局及现有播放 / 加密生命周期均通过，五秒 CPU 恢复样本最高为 0.418%。真实 systemd 非 root、5% CPU、128 MiB 限制下，两种 HTTP-01 模式的模拟 CA 全流程与取消 / 碰撞 / 重启恢复通过。测试资源已按项目回收。[源码 CI](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38113552999) 和[正常镜像发布 / 事件 CD](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38113568605) 成功，RN 预发布三份实际镜像、current / target / updater runtime 与上述 dev 完全一致，ready 200、Admin 与实际 JS 资产检查通过。五个非预发布容器的 ID、镜像和状态保持不变，退出 RN 前已执行清理。本次未合并 main 或升级生产节点；公开 CA 实际签发仍须目标主机 DNS、防火墙和验证入口可用。

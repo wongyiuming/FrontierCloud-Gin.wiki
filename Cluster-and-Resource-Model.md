@@ -14,4 +14,4 @@ RN（23.238.8.233）上的生产存储与预发布主节点 `www4399.sbs` 必须
 
 所有有效配对存储节点都加入浏览器 STUN 列表。每次只有一个节点、一个 ICE 连接，关闭后才到下一个；每节点最多三秒，间隔 250 毫秒，整轮结束后至少等 30 秒，不做并发探测。支持 Web Locks 的浏览器还会避免同源多标签同时探测。存储 Go 内部 UDP 处理只有一个串行循环，每秒最多十个报文（包括无效请求），无 TURN 转发。共享宿主机若 3478 被主节点占用，应给存储配置独立 UDP 端口（例如 3480），心跳会回报该端口。
 
-同优先级媒体按路径、稳定对象 ID 排序；页面刷新、播放会话及缓存命中都保持一致。此功能需待 dev → main 审核发布，并分别升级存储节点和安装可选证书服务后启用；本次开发未部署生产节点。完整约束见[证书与串行网络契约](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/storage-certificate-control.md)。
+同优先级媒体按路径、稳定对象 ID 排序；页面刷新、播放会话及缓存命中都保持一致。[PR #9](https://github.com/wongyiuming/FrontierCloud-Gin/pull/9) 已通过开发机完整验收与正常预发布 CD，需待 dev → main 审核发布，并分别升级存储节点和安装可选证书服务后启用；本次开发未部署生产节点。完整约束见[证书与串行网络契约](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/storage-certificate-control.md)。
