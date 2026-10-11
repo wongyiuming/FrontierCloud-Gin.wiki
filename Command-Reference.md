@@ -7,3 +7,5 @@
 存储端：`storage-pair`（未配对时打印一次性包）、`storage-status`（只读诊断）、`healthcheck`（校验本机 HTTPS）。部署助手为 `bash scripts/deploy-storage.sh`。
 
 `cluster-release` / `cluster-release-manifest` 和跨节点升级 RPC 已退役。不要使用旧 Wiki 中从节点 GUI 初始化或整群版本分发步骤。维护/恢复命令不是普通新装命令，必须先备份并了解所有权约束。
+
+待发布的可选宿主机命令：`certificate-agent --hostname storage.4399.com --directory /opt/frontiercloud-storage/certificate-state --socket /run/frontiercloud-certificate/control.sock --acme-directory https://acme-v02.api.letsencrypt.org/directory`。优先使用项目提供的受限 systemd 单元；主节点从 Nodes 控制续期，私钥不上传。见 [[部署与配置|Deployment-and-Configuration#待发布可选存储证书服务]]。

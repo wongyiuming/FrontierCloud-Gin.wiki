@@ -90,7 +90,7 @@ RN 上的手工 Nginx 重建还须加入 `-f /opt/frontiercloud-staging/compose.
 
 存储端使用独立的 `docker-compose.storage.yaml`，模式名是 `only_stroge`。仅一个 Go HTTPS 容器常驻，两个初始化容器结束后退出。不部署数据库容器、Redis、Nginx、播放器、Admin GUI 或升级器。
 
-参考 [.env.storage.example](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/.env.storage.example) 与[存储部署契约](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/storage-appliance.md)。提供证书域名和高位端口（默认 8443）；禁止存储端占用 80/443。生成配对包后五分钟内在主节点导入。
+参考 [.env.storage.example](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/.env.storage.example) 与[存储部署契约](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/storage-appliance.md)。提供证书域名和高位端口（默认 8443）；禁止存储业务长期占用 80/443；可选证书服务只在 HTTP-01 验证时临时监听 80。生成配对包后五分钟内在主节点导入。
 
 高级固定版本部署助手先按指定完整 SHA 查询公开 GHCR 镜像，验证 manifest digest、平台、来源及运行标签，使用不可变 digest 拉取，再 `--no-build` 启动。只有明确确认该版本不存在时才回退到指定提交的 Git archive 本地构建；网络错误、认证失败或完整性错误不可冒充不存在。不得将未提交代码贴上已发布 SHA。版本与验收边界见 [[公开镜像交付|Runtime-Image-Delivery]]。
 
@@ -105,3 +105,18 @@ RN 上的手工 Nginx 重建还须加入 `-f /opt/frontiercloud-staging/compose.
 当前 `.env` 保留五项 TLS 设置，以及四项现有环境必须的覆盖：`COMPOSE_PROJECT_NAME` 保留原项目/卷，`DATA_DIRECTORY` 指向原数据的新位置，`COMPOSE_FILE` 保留容器名、资源限制、现有卷和网络，`FRONTIERCLOUD_REVISION` 固定已验证发布版本。数据库、Redis、端口、发布分支等采用项目默认值。五参数基线适用于新装，不代表迁移现有部署时可以丢弃这些绑定。
 
 在唯一源码目录执行 `docker compose up -d --wait`。通过 Admin 更新后，手工重建前仍须核对实际运行版本及固定版本，避免旧固定值覆盖新容器。生产证书续期已通过 webroot 模拟验证，部署钩子重启当前 Nginx 容器加载证书，保持运行镜像与挂载配置。
+
+## 待发布：可选存储证书服务
+
+从同一已审核精确 main Web 镜像取出原生二进制，安装为宿主机 `/usr/local/libexec/frontiercloud`（root 拥有，0755）。先安装并执行 `scripts/ops/frontiercloud-certificate.sysusers`，注册专用宿主机账户 frontiercloud-certificate；用 `id -u` / `id -g` 确认都是 10001 后，新建 `/opt/frontiercloud-storage/certificate-state`（UID/GID 10001，0700）。若 10001 已属于无关账户，停止安装，不重分配或删除原账户。容器数字 UID 不能代替宿主机账户注册。再以 root/0600 保存 `/etc/frontiercloud-certificate.env`：
+
+```dotenv
+CERTIFICATE_HOSTNAME=storage.4399.com
+CERTIFICATE_ACME_DIRECTORY=https://acme-v02.api.letsencrypt.org/directory
+```
+
+替换为本节点域名，必须与 SERVER_NAME / STORAGE_ENDPOINT 一致。安装项目的 `scripts/ops/frontiercloud-certificate.service` 为 systemd 单元，reload 后 enable/start；它以 UID 10001、仅低位绑定能力、5% CPU、128 MiB 内存运行。将 `docker-compose.storage-certificate.yaml` 加入已有存储 Compose 文件，不改数据/秘密绑定、不重配身份。可选覆盖仅增加只读证书状态和 Unix socket 目录，不增加常驻 TCP 80 映射。容器内 STORAGE_CERTIFICATE_DIRECTORY 与 STORAGE_CERTIFICATE_SOCKET 必须一起配置为绝对路径，默认都为空。
+
+先在主节点 Nodes 查询，再申请首个托管证书或开启自动续期。自动续期默认关闭，每六小时检查，剩余不超过 30 天才续期；每主机一个任务，三分钟超时，失败重试至少间隔一小时。新证书原子发布、约五秒内热加载，健康检查同步校验当前对；上传/Range 不需要重启。旧有效证书在申请失败时保留。状态不可用不影响心跳。公网上的 DNS/防火墙须允许验证期间访问 80。共享主机必须持续使用 80 时继续使用原证书管理器，或另行设计 DNS-01；本接口不接收 DNS 凭据，也不会抢占其他业务端口。证书已过期导致主节点不能验证 HTTPS 时，应在本机恢复证书，不关闭 TLS 验证。
+
+完整安装、回收、失败代码及恢复边界见[证书控制契约](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/storage-certificate-control.md)。以上是待审核版本配置，不表示生产存储已经升级。
