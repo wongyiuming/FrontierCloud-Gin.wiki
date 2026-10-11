@@ -10,10 +10,10 @@
 
 ```dotenv
 TLS_ENABLED=true
-SERVER_NAME=ml.520mall.cc
-SSL_CERT_PATH=/etc/letsencrypt/live/ml.520mall.cc/fullchain.pem
-SSL_KEY_PATH=/etc/letsencrypt/live/ml.520mall.cc/privkey.pem
-ACME_WEBROOT=/root/FrontierCloud/certs/acme
+SERVER_NAME=4399.com
+SSL_CERT_PATH=/etc/letsencrypt/live/4399.com/fullchain.pem
+SSL_KEY_PATH=/etc/letsencrypt/live/4399.com/privkey.pem
+ACME_WEBROOT=/var/www/certbot
 ```
 
 ```bash
