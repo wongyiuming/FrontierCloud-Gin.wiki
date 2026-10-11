@@ -1,6 +1,6 @@
 # RN 预发布 CD
 
-> 当前状态：2026-10-11 所有者已撤销 RN 预发布与 CD，专用容器、卷、接收器和 Runner 已清理；生产存储及其他应用保留。STAGING_CD_ENABLED=false。以下旧预发布步骤仅为历史记录，不能用于现行部署。自动 TLS 改造见 [[Deployment-and-Configuration]]，未合并 main/latest。
+> 当前状态：2026-10-11 所有者已撤销 RN 预发布与 CD，专用容器、卷、接收器和 Runner 已清理；生产存储及其他应用保留。STAGING_CD_ENABLED=false。以下旧预发布步骤仅为历史记录，不能用于现行部署。自动 TLS 改造见 [[Deployment-and-Configuration]]，已发布 main/latest（785af2d2c459）；这不恢复预发布与 CD。
 
 预发布位于 RN（23.238.8.233，SSH 8964）`https://www4399.sbs`，使用 `frontiercloud-staging` 项目。数据、身份、密钥、Redis 和升级器控制卷与同机生产存储完全隔离；生产存储保留 `https://www4399.sbs:8443`。新预发布由空业务数据初始化，旧 EVOXT 的 Admin Key、媒体预主密钥和业务数据不迁移。查看现有密钥见 [[部署与配置|Deployment-and-Configuration#查看现有密钥含预发布]]。
 

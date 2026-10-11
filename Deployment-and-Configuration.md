@@ -1,10 +1,10 @@
 # 部署与配置
 
-本轮存储架构仍在验证；新装步骤不能当成原盘无损迁移步骤。
+自动 TLS 已发布并在生产业务、Direct、Relay 三个节点完成迁移。新装步骤仍不能当成原盘无损迁移步骤。
 
 业务主节点默认 Gin + SQLite，唯一数据库替代是 Gin + MySQL。业务 Compose 保留 Nginx、Redis、可选 MySQL、coturn 和本机升级器。
 
-## 自动 TLS 两参数基线（dev / PR #9，尚未发布到 main/latest）
+## 自动 TLS 两参数基线（main/latest，785af2d2c459）
 
 新版本 HTTPS 业务节点只需设置：
 
@@ -19,11 +19,11 @@ docker compose up -d --wait
 
 域名必须满足公开 CA 的 DNS 与 HTTP-01 验证条件，公开 TCP 80/443 必须可达。Go 自动申请、校验、持久化和续期；Nginx 保留 HTTPS 入口。首次签发前的 HTTP 只接受 Challenge 和健康检查，不开放业务与管理后台。失败不会降级为明文。
 
-其余新装参数采用默认值：main 发布的公开 latest、SQLite、./data、frontiercloud-gin 项目以及自动初始化的持久密钥。dev 推送不会更新 main/latest。此次源码尚未合并，不能把当前 main 镜像当成已具备新机制的版本。
+其余新装参数采用默认值：main 发布的公开 latest、SQLite、./data、frontiercloud-gin 项目以及自动初始化的持久密钥。dev 推送不会更新 main/latest。当前 main/latest 三种镜像已经发布并独立验证匿名 digest；存量首次拓扑迁移必须按下述步骤保护数据和身份。
 
 SSL_CERT_PATH、SSL_KEY_PATH、STORAGE_TLS_CERT、STORAGE_TLS_KEY、ACME_WEBROOT 和旧证书目录/控制地址选项已移除。遗留路径变量仅给出变量名警告，不读取其文件。HTTP_PORT、HTTPS_PORT 从公开配置移除；业务端口固定 80/443，非标准启动端口及公开 Origin 被拒绝。私有业务 Go 8000 与 STUN UDP 不属于公开 HTTP/HTTPS 配置。
 
-现有部署的项目名、数据卷、节点身份和配对关系必须保留。五服务到七服务的首次自动证书迁移需独立冷备份及维护期 Compose 操作；升级器在拓扑尚未迁移时会提前拒绝，不能靠删卷重装。详见 [迁移说明](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/automatic-tls-migration.md)。
+现有部署的项目名、数据卷、节点身份和配对关系必须保留。首次自动证书拓扑迁移需独立冷备份及维护期 Compose 操作；升级器在拓扑尚未迁移时会提前拒绝，不能靠删卷重装。详见 [迁移说明](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/automatic-tls-migration.md)。
 
 ## 存储节点
 
@@ -82,4 +82,4 @@ docker compose exec -T web /app/frontiercloud certificate-ready
 
 域名 DNS、公网 HTTP-01 TCP 80 和实际 HTTPS 入口仍是部署前置条件；DNS-01 暂未实现。端口冲突、DNS/CAA、CA 授权及限流失败保持诊断和退避，首次失败不开放明文业务，续期失败保留仍然有效的旧证书。账户、完整证书代际与业务数据必须独立备份，不能使用删卷或清理缓存代替恢复。
 
-存量外部证书的迁移助手、旧产品证书卷恢复与首次拓扑切换步骤见[自动 TLS 迁移说明](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/automatic-tls-migration.md)。Direct 由旧 8443 转到 443 还需要受保护的 endpoint/rebind 操作，保留身份及配对关系。此源码仍在 [PR #9](https://github.com/wongyiuming/FrontierCloud-Gin/pull/9)，未合并到 main/latest。
+存量外部证书的迁移助手、旧产品证书卷恢复与首次拓扑切换步骤见[自动 TLS 迁移说明](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/automatic-tls-migration.md)。Direct 由旧 8443 转到 443 还需要受保护的 endpoint/rebind 操作，保留身份及配对关系。[PR #9](https://github.com/wongyiuming/FrontierCloud-Gin/pull/9) 已合并；[PR #10](https://github.com/wongyiuming/FrontierCloud-Gin/pull/10) 补齐 Direct 443 endpoint 事务校验，保留 Relay 高端口。三节点实际迁移见 [[Audit-and-Validation]]。

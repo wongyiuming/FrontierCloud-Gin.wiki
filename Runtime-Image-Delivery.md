@@ -1,8 +1,22 @@
 # Public Native Image Delivery
 
-## 2026-10-11 自动 TLS 候选镜像
+## 当前正式镜像：785af2d2c459
 
-候选 `e2b060aa2c8b2b14856a3f4697fb67114bfdb2c6` 的 [dev CI](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38143039862) 通过。[受信任发布](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38143057856) 的三项编译和三项发布均成功；最后的旧 main 预发布通知失败，latest 推进跳过。候选 PR #9 尚未合并，不能把它当成当前 main 或默认 latest。
+2026-10-11，按所有者生产更新指令审查并合并 [PR #9](https://github.com/wongyiuming/FrontierCloud-Gin/pull/9) 与 [PR #10](https://github.com/wongyiuming/FrontierCloud-Gin/pull/10)。main/dev 均为 `785af2d2c4595d210bf3bf2de8d39ef6f0b42983`。
+
+[修复提交 dev CI](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38146792299)、[main CI](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38146881391)、[同步后的 dev CI](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38146900150) 均通过。[正式发布](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38146892253) 与 [重入发布](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38146915755) 全部成功，包含 main/latest 晋升。独立匿名 GHCR 校验确认 latest 与以下精确镜像 digest 一致；生产节点实际拉取、标签和运行版本检查通过。
+
+| 镜像 | 不可变 digest |
+|---|---|
+| web | `sha256:391bef76c2f2a9ae8757cb1afb717075995453d7296e7a48cde241d450fb88b5` |
+| updater | `sha256:bed6f455baee30f6097dd26be572ad36831c08a764e7a072fb4f5a794a7c4cab` |
+| nginx | `sha256:c3bcd2f326eb253357272b6798e0a00ac35caa96d06a37baf9608ca84b94d7ae` |
+
+生产三节点都已运行此版本并由 Go 获得正式 Let’s Encrypt 证书。RN 预发布/CD 仍退役；未把缺失的 live staging 门禁报告为通过。
+
+## 2026-10-11 自动 TLS 开发阶段镜像（历史证据）
+
+候选 `e2b060aa2c8b2b14856a3f4697fb67114bfdb2c6` 的 [dev CI](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38143039862) 通过。[受信任发布](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38143057856) 的三项编译和三项发布均成功；最后的旧 main 预发布通知失败，latest 推进跳过。这是 PR #9 合并前的开发阶段证据；当前正式 main/latest 为上方 785af2d2c459 镜像。
 
 匿名 GHCR 证明和实际 Docker 拉取通过（linux/amd64、schema 3、源 SHA、release manifest；Web/Nginx 自动 TLS 标记正确）：
 
@@ -16,13 +30,13 @@
 
 RN preproduction and its external CD were retired by the owner on 2026-10-11. Production storage and other applications were preserved. STAGING_CD_ENABLED=false; no current preproduction acceptance can be claimed. See [[Staging-CD]] for the retirement boundary and historical evidence.
 
-## Automatic TLS fresh startup (dev / PR #9, pending release)
+## Automatic TLS fresh startup (released main/latest)
 
-The automatic TLS source requires only TLS_ENABLED=true and SERVER_NAME for a fresh Business deployment, followed by `docker compose up -d --wait`. Certificate paths and HTTP_PORT/HTTPS_PORT are retired. All images remain public GHCR images; a dev push does not promote main/latest. The new two-value startup is not available from existing main/latest until the reviewed change is merged and published.
+The automatic TLS source requires only TLS_ENABLED=true and SERVER_NAME for a fresh Business deployment, followed by `docker compose up -d --wait`. Certificate paths and HTTP_PORT/HTTPS_PORT are retired. All images remain public GHCR images; a dev push does not promote main/latest. The reviewed change is now merged and published at main 785af2d2c459; the two-value startup is available from its verified main/latest images.
 
 Only successful current-main publication promotes fresh-install aliases. All three exact-SHA publisher jobs, anonymous provenance and manifest bytes are verified before alias writes. A global lock serializes promotions; current HEAD/attempt and exact digest are checked again immediately before each write. Candidate code never executes with package credentials. Updates still validate exact SHA/digest. Tags are not atomic across packages; retry an install overlapping publication or pin one verified SHA.
 
-The candidate adds the retired-staging notification switch. The current main notifier can still fail after publishing the three images because its receiver and signing environment are retired; report image publication separately from CD, rather than fabricating staging success. See [[Deployment-and-Configuration]] and the source image-delivery contract.
+Current main contains the retired-staging notification switch. Its two final publication runs completed successfully with STAGING_CD_ENABLED=false; the retired notifier is skipped. This is publication success, not live staging acceptance. See [[Deployment-and-Configuration]] and the source image-delivery contract.
 
 The earlier five-parameter baseline and RN/EVOXT CD results below are historical release evidence. They do not prove the new automatic certificate lifecycle or Python application-source removal.
 

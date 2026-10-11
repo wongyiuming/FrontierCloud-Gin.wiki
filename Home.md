@@ -2,7 +2,7 @@
 
 本 Wiki 位于独立的 GitHub Wiki 仓库，不加入应用 Git 追踪。
 
-架构为一个业务主节点与 only_stroge 存储节点。dev / PR #9 改造中：Go 自动管理所有节点证书，业务 Nginx HTTPS、存储 Go HTTPS；Direct 固定 443，Relay 默认 8443 且不常驻宿主 80/443，存储验证期间临时使用 80。Python 应用源码删除，Python 脚本保留。新版尚未合并 main/latest。RN 预发布和 CD 已于 2026-10-11 撤销，保留生产存储及其他应用。
+架构为一个业务主节点与 only_stroge 存储节点。当前 main/dev 为 `785af2d2c4595d210bf3bf2de8d39ef6f0b42983`，PR #9 / #10 已合并，公开 main/latest 已发布：Go 自动管理所有节点证书，业务 Nginx HTTPS、存储 Go HTTPS；Direct 固定 443，Relay 默认 8443 且不常驻宿主 80/443，存储验证期间临时使用 80。Python 应用源码删除，Python 脚本保留。生产三个节点已按所有者指令升级并使用 Go 申请的 Let’s Encrypt 正式证书，验收见 [[Audit-and-Validation]]。RN 预发布和 CD 已于 2026-10-11 撤销，保留生产存储及其他应用。
 
 发布流程为新仓库同源 `dev → main`，CI 限三分钟，重量级验证在开发机完成。系统版本管理仅操作主节点自身。
 
