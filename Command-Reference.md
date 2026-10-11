@@ -1,5 +1,7 @@
 # 命令参考
 
+查看现有 Admin Key、metrics token、恢复密钥及预发布的完整 Compose 命令，见 [[部署与配置|Deployment-and-Configuration#查看现有密钥含预发布]]。预发布最短命令：`docker exec frontiercloud-staging-web-1 cat /run/frontiercloud-secrets/admin_key`。
+
 业务主节点：`serve`、`healthcheck`、`maintenance`、`verify-backup` 等原生命令。版本更替通过本机隔离升级器，不通过 Web Docker socket。
 
 存储端：`storage-pair`（未配对时打印一次性包）、`storage-status`（只读诊断）、`healthcheck`（校验本机 HTTPS）。部署助手为 `bash scripts/deploy-storage.sh`。

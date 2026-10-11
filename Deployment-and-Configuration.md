@@ -4,6 +4,64 @@
 
 业务主节点默认 Gin + SQLite，唯一数据库替代是 Gin + MySQL。业务 Compose 保留 Nginx、Redis、可选 MySQL、coturn 和本机升级器。
 
+## 查看现有密钥（含预发布）
+
+预发布 `ml.520mall.cc` 的业务容器名为 `frontiercloud-staging-web-1`。在主机上以 root 执行下列命令即可查看管理登录 Key，无需切换目录：
+
+```bash
+docker exec frontiercloud-staging-web-1 cat /run/frontiercloud-secrets/admin_key
+```
+
+在 `https://ml.520mall.cc/admin/` 登录时使用这个 `admin_key`。普通 Karaoke 用户使用各自账号密码，不使用 Admin Key。重建 Web 容器后仍读取持久卷中的现有密钥；`docker logs <web容器> | grep token` 没有输出不表示密钥不存在。
+
+各份密钥的用途和容器内路径如下；查看文字文件时，把上述命令中的文件名换成对应名称即可：
+
+| 文件或路径 | 用途 |
+|---|---|
+| `/run/frontiercloud-secrets/admin_key` | 管理后台长期登录 Key。 |
+| `/run/frontiercloud-secrets/metrics_token` | `/metrics` 指标访问令牌，不是管理登录 Key。 |
+| `/run/frontiercloud-secrets/mysql_password` | MySQL 应用用户密码；SQLite 部署也可能保留初始化文件，但不使用它连接 SQLite。 |
+| `/run/frontiercloud-secrets/mysql_root_password` | MySQL root 密码；同样不是管理登录 Key。 |
+| `/run/frontiercloud-secrets/node-vault.key` | 解封节点身份和持久凭据的密钥；节点签名私钥本身加密保存在数据库中。 |
+| `/app/data/media-keys/media-premaster.key` | 浏览器媒体加密的持久预主密钥，原文件为 32 字节二进制；不是登录 Key或临时浏览器会话密钥。 |
+
+如需一次查看上述五份**文字文件**，在自己的管理终端执行：
+
+```bash
+docker exec frontiercloud-staging-web-1 sh -c '
+for name in admin_key metrics_token mysql_password mysql_root_password node-vault.key; do
+  printf "\n%s:\n" "$name"
+  cat "/run/frontiercloud-secrets/$name"
+  printf "\n"
+done'
+```
+
+二进制媒体预主密钥如需文本查看，用 Base64 编码显示，不要直接 `cat`：
+
+```bash
+docker exec frontiercloud-staging-web-1 base64 /app/data/media-keys/media-premaster.key
+```
+
+这个输出只是原始二进制的文本表示，不能把 Base64 文本直接写回密钥文件。`node-vault.key` 与媒体预主密钥均是恢复材料；替换它们不能作为更改管理登录 Key 的方式。浏览器临时密钥由授权接口签发，不对应另一个可供 `cat` 的持久文件。
+
+预发布使用独立的 Compose 项目、环境文件和配置文件。在 `/root` 或已退休部署目录中直接运行 `docker compose exec web ...` 会报 `no configuration file provided`。完整形式在任意目录都可用：
+
+```bash
+docker compose \
+  --env-file /opt/frontiercloud-staging/.env \
+  -p frontiercloud-staging \
+  -f /opt/frontiercloud-staging/repo/docker-compose.yaml \
+  exec -T web cat /run/frontiercloud-secrets/admin_key
+```
+
+主机上的对应位置为：
+
+- 文字密钥卷：`frontiercloud-staging_runtime_secrets`，当前挂载源为 `/var/lib/docker/volumes/frontiercloud-staging_runtime_secrets/_data`。
+- 媒体预主密钥：`/opt/frontiercloud-staging/data/media-keys/media-premaster.key`。
+- CD 事件签名密钥：`/etc/frontiercloud-staging-trigger/secret`，不在 Web 密钥卷中，也不用于管理登录；对应 GitHub `STAGING_CD_SECRET`，与媒体密钥独立。
+
+其他部署须使用自己的项目和容器，不能套用预发布卷。查看无需重新初始化密钥或删除卷；实际密钥值不要粘贴到公开 Wiki、Issue 或日志。
+
 存储端使用独立的 `docker-compose.storage.yaml`，模式名是 `only_stroge`。仅一个 Go HTTPS 容器常驻，两个初始化容器结束后退出。不部署数据库容器、Redis、Nginx、播放器、Admin GUI 或升级器。
 
 参考 [.env.storage.example](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/.env.storage.example) 与[存储部署契约](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/storage-appliance.md)。提供证书域名和高位端口（默认 8443）；禁止存储端占用 80/443。生成配对包后五分钟内在主节点导入。
