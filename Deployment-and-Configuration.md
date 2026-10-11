@@ -12,7 +12,7 @@
 docker exec frontiercloud-staging-web-1 cat /run/frontiercloud-secrets/admin_key
 ```
 
-在 `https://ml.520mall.cc/admin/` 登录时使用这个 `admin_key`。普通 Karaoke 用户使用各自账号密码，不使用 Admin Key。重建 Web 容器后仍读取持久卷中的现有密钥；`docker logs <web容器> | grep token` 没有输出不表示密钥不存在。
+在 `https://ml.520mall.cc/api/v1/media/admin/` 登录时使用这个 `admin_key`。普通 Karaoke 用户使用各自账号密码，不使用 Admin Key。重建 Web 容器后仍读取持久卷中的现有密钥；`docker logs <web容器> | grep token` 没有输出不表示密钥不存在。
 
 各份密钥的用途和容器内路径如下；查看文字文件时，把上述命令中的文件名换成对应名称即可：
 
