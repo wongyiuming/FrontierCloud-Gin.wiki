@@ -106,20 +106,24 @@ RN 上的手工 Nginx 重建还须加入 `-f /opt/frontiercloud-staging/compose.
 
 在唯一源码目录执行 `docker compose up -d --wait`。通过 Admin 更新后，手工重建前仍须核对实际运行版本及固定版本，避免旧固定值覆盖新容器。生产证书续期已通过 webroot 模拟验证，部署钩子重启当前 Nginx 容器加载证书，保持运行镜像与挂载配置。
 
+## 业务产品与用户 CD 的边界
+
+业务产品组件必须由 Docker/Compose 构建和运行，不能安装宿主业务服务、账户或二进制。用户自己接入的 CI/CD 属于外部运维集成，不是业务组件，可以使用 systemd；本团队在预发布环境同时承担开发者与部署用户角色。当前预发布 CD 接收器保持已有用户运维方式，不因业务证书容器化而迁移。业务 GUI 不控制用户的 systemd。
+
 ## 待发布：Compose 存储证书服务
 
 证书控制全部由 Docker/Compose 构建和运行。旧宿主机二进制、systemd、sysusers 方案已撤回；不要照旧版本安装宿主服务或账户。证书容器复用同一已审核精确 Web 镜像及 Dockerfile，不另下载组件，不接入 Docker socket、宿主 PID 或服务管理器。
 
 准备已审核的精确镜像后，将 `docker-compose.storage-certificate.yaml` 加入已有 `docker-compose.storage.yaml`，执行 `up -d --no-build`。同一 Compose 构建定义包含退出式 `certificate-init` 与 `certificate-agent`；初始化只处理三个明确挂载的卷根目录。保留现有数据、秘密、启动证书和身份，不执行 `down -v`。
 
-证书服务使用只读 rootfs、no-new-privileges、0.05 CPU、128 MiB、无 swap、24 PIDs。默认桥接网络、全部能力移除、不发布任何 TCP 端口。容器 UID 0 / GID 10001 不需要注册宿主账户。证书状态、控制 socket 和公共验证令牌使用三个独立的项目级 Docker 卷；卷在容器重建后保留，Web 的原有只读挂载仍能连接新 socket。Web 仅能读取组权限 0750/0640 的 TLS 对，ACME 账户、任务日志和锁保持 0600 私有权限。
+证书服务使用只读 rootfs、no-new-privileges、0.05 CPU、128 MiB、无 swap、24 PIDs。默认 Linux host-network、仅 NET_BIND_SERVICE，不设置长期占用 80 的 Docker 端口映射。共享 webroot overlay 改为桥接网络并移除该能力。容器 UID 0 / GID 10001 不需要注册宿主账户。证书状态、控制 socket 和公共验证令牌使用三个独立的项目级 Docker 卷；卷在容器重建后保留，Web 的原有只读挂载仍能连接新 socket。Web 仅能读取组权限 0750/0640 的 TLS 对，ACME 账户、任务日志和锁保持 0600 私有权限。
 
-共享主机已有 HTTP 服务时，默认复用它的 HTTP-01 入口：让该服务只读挂载公共验证卷并提供固定域名的 `/.well-known/acme-challenge/`。已有验证目录也可以通过 `docker-compose.storage-certificate-webroot.yaml` 明确绑定给证书容器；它只写公共令牌，不改其他域名的路由、私钥或服务。该模式不新增监听，RN 共享的预发布 80/443 可以继续运行。
+共享主机已有 HTTP 服务时，先确认固定存储域名的 `/.well-known/acme-challenge/` 已公开提供访问，再通过 `docker-compose.storage-certificate-webroot.yaml` 显式绑定该验证目录（设置 `STORAGE_CERTIFICATE_HTTP01_DIRECTORY`）；它只写公共令牌，不改其他域名的路由、私钥或服务。该模式不新增监听，RN 共享的预发布 80/443 可以继续运行。
 
-独立 Linux 主机无既有 HTTP 入口时，再加入 `docker-compose.storage-certificate-temporary.yaml`。该显式 overlay 只共享网络命名空间并增加 NET_BIND_SERVICE，不共享宿主进程或 Docker 控制。Go 服务只在验证期间绑定 80，成功、失败、取消或容器退出后释放；空闲时不占用 80。若已有服务占用 80，返回冲突并保留现有证书，不停止该服务。
+独立 Linux 主机无既有 HTTP 入口时，基础 certificate Compose 默认临时模式；`docker-compose.storage-certificate-temporary.yaml` 可显式重新选择该模式。它只共享网络命名空间并增加 NET_BIND_SERVICE，不共享宿主进程或 Docker 控制。Go 服务只在验证期间绑定 80，成功、失败、取消或容器退出后释放；空闲时不占用 80。若已有服务占用 80，返回冲突并保留现有证书，不停止该服务。
 
 主节点 Nodes 可显式查询、申请/续期和开关自动续期。自动续期默认关闭，每六小时检查，剩余不超过 30 天才续期；每主机一个任务，三分钟超时，失败重试至少间隔一小时。新证书原子发布并热加载；旧有效证书在申请失败时保留。证书控制故障不影响媒体、HTTPS 就绪或心跳。初次配对仍须有有效受信任的启动证书，不能关闭 TLS 验证。
 
 只有有效存储关系和认证 Admin/CSRF 可以操作，网络请求不能指定域名、CA、目录或命令。公开 CA 实际签发仍须目标 DNS、防火墙和验证入口可用。完整配置、失败代码及恢复边界见[证书控制契约](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/storage-certificate-control.md)。
 
-[PR #9](https://github.com/wongyiuming/FrontierCloud-Gin/pull/9) 正在重新验收 Compose 修正版；旧 `3049be8` 的宿主机服务验收不能作为新方案发布证据。新的精确源码、容器重建/权限/TLS/临时端口、完整五节点矩阵、Chromium 与正常预发布 CD 证据将在全部通过后更新。
+[PR #9](https://github.com/wongyiuming/FrontierCloud-Gin/pull/9) 正在验收最终候选 `6128912`；旧 `3049be8` 的宿主机服务验收不能作为新方案发布证据。新的精确源码、容器重建/权限/TLS/临时端口、完整五节点矩阵、Chromium 与正常预发布 CD 证据将在全部通过后更新。
