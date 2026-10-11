@@ -1,20 +1,30 @@
 # Public Native Image Delivery
 
-Current preproduction is RN https://www4399.sbs at 23.238.8.233. PR #6 promoted schema3 source to main 8b5cfb9, and the real trusted publication/signature/event-CD chain completed there on 2026-10-11. EVOXT staging was removed; production storage and Cloudreve were preserved. See [[Staging-CD]] for the exact run links and image/journal verification. Earlier EVOXT checkpoints below are historical evidence.
-## Five-parameter fresh startup (active)
+## 2026-10-11 自动 TLS 候选镜像
 
-The current dev change removes mandatory SHA configuration and Compose builds.
-Fresh HTTPS uses only TLS_ENABLED, SERVER_NAME, SSL_CERT_PATH, SSL_KEY_PATH and
-ACME_WEBROOT, followed by `docker compose up -d --wait`. Public GHCR `latest`
-comes exclusively from successful current-main publication; dev never promotes
-it. All three exact-SHA publisher jobs, anonymous provenance and manifest bytes
-are verified before any alias write. A global lock serializes promotions;
-current HEAD/attempt and exact digest are checked again immediately before each
-write. No candidate code executes with package credentials. Aliases are active after PR #7 merged to main and normal publication succeeded.
-Anonymous proofs match all three latest tags to main 3c998bc112db2a3ba3f69b360d8a02cf57a0ec37.
-Updates/CD still validate exact SHA/digest. Tags are not atomic across packages;
-retry an install overlapping publication after it completes, or pin one SHA.
-See [[Deployment-and-Configuration]] and the source image-delivery contract.
+候选 `e2b060aa2c8b2b14856a3f4697fb67114bfdb2c6` 的 [dev CI](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38143039862) 通过。[受信任发布](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38143057856) 的三项编译和三项发布均成功；最后的旧 main 预发布通知失败，latest 推进跳过。候选 PR #9 尚未合并，不能把它当成当前 main 或默认 latest。
+
+匿名 GHCR 证明和实际 Docker 拉取通过（linux/amd64、schema 3、源 SHA、release manifest；Web/Nginx 自动 TLS 标记正确）：
+
+| 镜像 | 不可变 digest |
+|---|---|
+| web | `sha256:6ee7417190a76380aaa7292f755019808407429ca7a25927a7d40fbbcb67d76b` |
+| updater | `sha256:b3b86ccbc8b6ff73c87d5a4300c429390b2d807d69c0196da1c5faff7227986d` |
+| nginx | `sha256:d12557de61a9396ce647b5287dc122c9c8baa71581dd25ebe4d880256bd05557` |
+
+退役通知器重新创建的空 `staging-cd-main` Environment 已单独核实无 secrets/variables 后移除。没有恢复 RN CD 或运行预发布业务。
+
+RN preproduction and its external CD were retired by the owner on 2026-10-11. Production storage and other applications were preserved. STAGING_CD_ENABLED=false; no current preproduction acceptance can be claimed. See [[Staging-CD]] for the retirement boundary and historical evidence.
+
+## Automatic TLS fresh startup (dev / PR #9, pending release)
+
+The automatic TLS source requires only TLS_ENABLED=true and SERVER_NAME for a fresh Business deployment, followed by `docker compose up -d --wait`. Certificate paths and HTTP_PORT/HTTPS_PORT are retired. All images remain public GHCR images; a dev push does not promote main/latest. The new two-value startup is not available from existing main/latest until the reviewed change is merged and published.
+
+Only successful current-main publication promotes fresh-install aliases. All three exact-SHA publisher jobs, anonymous provenance and manifest bytes are verified before alias writes. A global lock serializes promotions; current HEAD/attempt and exact digest are checked again immediately before each write. Candidate code never executes with package credentials. Updates still validate exact SHA/digest. Tags are not atomic across packages; retry an install overlapping publication or pin one verified SHA.
+
+The candidate adds the retired-staging notification switch. The current main notifier can still fail after publishing the three images because its receiver and signing environment are retired; report image publication separately from CD, rather than fabricating staging success. See [[Deployment-and-Configuration]] and the source image-delivery contract.
+
+The earlier five-parameter baseline and RN/EVOXT CD results below are historical release evidence. They do not prove the new automatic certificate lifecycle or Python application-source removal.
 
 ## Historical release checkpoints
 

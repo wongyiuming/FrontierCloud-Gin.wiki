@@ -1,6 +1,6 @@
 # 命令参考
 
-查看现有 Admin Key、metrics token、恢复密钥及预发布的完整 Compose 命令，见 [[部署与配置|Deployment-and-Configuration#查看现有密钥含预发布]]。预发布最短命令：`docker exec frontiercloud-staging-web-1 cat /run/frontiercloud-secrets/admin_key`。
+查看自己实例的 Admin Key、metrics token 和恢复密钥，见 [[部署与配置|Deployment-and-Configuration#查看当前实例密钥]]。RN 预发布和 CD 已撤销，旧预发布容器命令不可用于当前环境。
 
 业务主节点：`serve`、`healthcheck`、`maintenance`、`verify-backup` 等原生命令。版本更替通过本机隔离升级器，不通过 Web Docker socket。
 
@@ -8,4 +8,6 @@
 
 `cluster-release` / `cluster-release-manifest` 和跨节点升级 RPC 已退役。不要使用旧 Wiki 中从节点 GUI 初始化或整群版本分发步骤。维护/恢复命令不是普通新装命令，必须先备份并了解所有权约束。
 
-待发布的证书命令由 Compose 容器运行：`init-certificate` 初始化固定挂载卷后退出；`certificate-agent --container` 提供固定域名控制；`certificate-healthcheck` / `certificate-status` 用于容器内只读诊断。不要把二进制复制到宿主机或安装 systemd / sysusers。主节点从 Nodes 控制申请与续期，私钥不上传。显式共享 HTTP-01 与默认临时 80 的 Compose 配置见 [[部署与配置|Deployment-and-Configuration#待发布compose-存储证书服务]]。
+dev / PR #9 的证书命令全部由 Compose 容器运行：`init-certificate` 初始化固定挂载卷后退出；`certificate-agent` 自动管理配置域名的生命周期；`certificate-healthcheck` 检查控制器存活，`certificate-status` 为只读状态，`certificate-ready` 验证证书及真实 HTTPS 一致性。不要复制产品二进制到宿主机或安装 systemd / sysusers。
+
+AdminGUI 只读展示状态并允许受保护的证书及私钥下载，没有上传、路径输入、手动续签或续期策略开关。业务 80/443 固定；Direct 存储 443，Relay 使用高位通信端口，存储 HTTP-01 只在验证期间占用 80。详见 [[部署与配置|Deployment-and-Configuration]]。

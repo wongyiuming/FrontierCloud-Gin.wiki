@@ -1,5 +1,7 @@
 # 运维与排障
 
+> 当前状态：2026-10-11 所有者已撤销 RN 预发布与 CD，专用容器、卷、接收器和 Runner 已清理；生产存储及其他应用保留。STAGING_CD_ENABLED=false。以下旧预发布步骤仅为历史记录，不能用于现行部署。自动 TLS 改造见 [[Deployment-and-Configuration]]，未合并 main/latest。
+
 优先只读检查：HTTPS readiness、容器状态、主节点可观察状态、配额及请求 ID。存储端没有 Admin GUI，通过主节点管理；本机 `storage-status` 给出只读、去密钥的身份/关系状态。
 
 `storage-pair` 只在未配对时输出五分钟一次性签名包；已配对重启不重新发包。不要公开配对包、Admin Key、私钥、Cookie 或原始认证日志。
