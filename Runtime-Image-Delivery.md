@@ -1,7 +1,7 @@
 # Public Native Image Delivery
 
 Current preproduction is RN https://www4399.sbs at 23.238.8.233. PR #6 promoted schema3 source to main 8b5cfb9, and the real trusted publication/signature/event-CD chain completed there on 2026-10-11. EVOXT staging was removed; production storage and Cloudreve were preserved. See [[Staging-CD]] for the exact run links and image/journal verification. Earlier EVOXT checkpoints below are historical evidence.
-## Five-parameter fresh startup (pending main promotion)
+## Five-parameter fresh startup (active)
 
 The current dev change removes mandatory SHA configuration and Compose builds.
 Fresh HTTPS uses only TLS_ENABLED, SERVER_NAME, SSL_CERT_PATH, SSL_KEY_PATH and
@@ -10,8 +10,8 @@ comes exclusively from successful current-main publication; dev never promotes
 it. All three exact-SHA publisher jobs, anonymous provenance and manifest bytes
 are verified before any alias write. A global lock serializes promotions;
 current HEAD/attempt and exact digest are checked again immediately before each
-write. No candidate code executes with package credentials. Aliases first become
-available after this PR is merged to main and its normal publication succeeds.
+write. No candidate code executes with package credentials. Aliases are active after PR #7 merged to main and normal publication succeeded.
+Anonymous proofs match all three latest tags to main 3c998bc112db2a3ba3f69b360d8a02cf57a0ec37.
 Updates/CD still validate exact SHA/digest. Tags are not atomic across packages;
 retry an install overlapping publication after it completes, or pin one SHA.
 See [[Deployment-and-Configuration]] and the source image-delivery contract.
@@ -413,4 +413,4 @@ certification. Fix actual defects; explain nongreen external/optional findings
 using actual new results rather than a historical score. Browser encryption
 foundations are not integrated or included in this release candidate.
 
-本次修复： [PR #7](https://github.com/wongyiuming/FrontierCloud-Gin/pull/7)，dev `ba3c9ed25864df04217edc438dbd9fa7d0e0c935`。开发机实际五参数 HTTPS、真实 Compose 默认值/空值/精确版本与 SQLite/MySQL 配置回归通过；[源码 CI](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38104312800)、[正常镜像发布与事件 CD](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38104327778) 均通过。RN 三份运行镜像及 current/target/updater runtime 已匹配该 dev 提交，就绪检查 200；生产存储容器保持原 ID 且健康。尚未合并 main，新默认 latest 标签仍待 main 发布启用。
+本次修复： [PR #7](https://github.com/wongyiuming/FrontierCloud-Gin/pull/7)，dev `ba3c9ed25864df04217edc438dbd9fa7d0e0c935`。开发机实际五参数 HTTPS、真实 Compose 默认值/空值/精确版本与 SQLite/MySQL 配置回归通过；[源码 CI](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38104312800)、[正常镜像发布与事件 CD](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38104327778) 均通过。RN 三份运行镜像及 current/target/updater runtime 已匹配该 dev 提交，就绪检查 200；生产存储容器保持原 ID 且健康。PR #7 现已合并为 main `3c998bc112db2a3ba3f69b360d8a02cf57a0ec37`；[main 发布及 publish-latest](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38104916192) 全部成功，三个默认标签的独立匿名来源和 digest 检查通过。main/dev 已同步该合并提交。
