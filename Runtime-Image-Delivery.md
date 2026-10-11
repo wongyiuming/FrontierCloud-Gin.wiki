@@ -1,7 +1,22 @@
 # Public Native Image Delivery
 
 Current preproduction is RN https://www4399.sbs at 23.238.8.233. PR #6 promoted schema3 source to main 8b5cfb9, and the real trusted publication/signature/event-CD chain completed there on 2026-10-11. EVOXT staging was removed; production storage and Cloudreve were preserved. See [[Staging-CD]] for the exact run links and image/journal verification. Earlier EVOXT checkpoints below are historical evidence.
-## Current release checkpoint
+## Five-parameter fresh startup (pending main promotion)
+
+The current dev change removes mandatory SHA configuration and Compose builds.
+Fresh HTTPS uses only TLS_ENABLED, SERVER_NAME, SSL_CERT_PATH, SSL_KEY_PATH and
+ACME_WEBROOT, followed by `docker compose up -d --wait`. Public GHCR `latest`
+comes exclusively from successful current-main publication; dev never promotes
+it. All three exact-SHA publisher jobs, anonymous provenance and manifest bytes
+are verified before any alias write. A global lock serializes promotions;
+current HEAD/attempt and exact digest are checked again immediately before each
+write. No candidate code executes with package credentials. Aliases first become
+available after this PR is merged to main and its normal publication succeeds.
+Updates/CD still validate exact SHA/digest. Tags are not atomic across packages;
+retry an install overlapping publication after it completes, or pin one SHA.
+See [[Deployment-and-Configuration]] and the source image-delivery contract.
+
+## Historical release checkpoints
 
 The current candidate is `a02b7533ed75c5b13c8ddd2cd86779f8518b9b67`.
 Its own complete development-host chain exited zero: source/policy, real OCI,
@@ -397,3 +412,5 @@ fresh DNSPup nine-node public baseline scan. That scan is not a penetration-test
 certification. Fix actual defects; explain nongreen external/optional findings
 using actual new results rather than a historical score. Browser encryption
 foundations are not integrated or included in this release candidate.
+
+本次修复： [PR #7](https://github.com/wongyiuming/FrontierCloud-Gin/pull/7)，dev `ba3c9ed25864df04217edc438dbd9fa7d0e0c935`。开发机实际五参数 HTTPS、真实 Compose 默认值/空值/精确版本与 SQLite/MySQL 配置回归通过；[源码 CI](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38104312800)、[正常镜像发布与事件 CD](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38104327778) 均通过。RN 三份运行镜像及 current/target/updater runtime 已匹配该 dev 提交，就绪检查 200；生产存储容器保持原 ID 且健康。尚未合并 main，新默认 latest 标签仍待 main 发布启用。

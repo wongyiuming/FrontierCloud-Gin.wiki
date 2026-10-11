@@ -4,6 +4,30 @@
 
 业务主节点默认 Gin + SQLite，唯一数据库替代是 Gin + MySQL。业务 Compose 保留 Nginx、Redis、可选 MySQL、coturn 和本机升级器。
 
+## 五参数默认启动基线（待本次 PR 合并 main 后启用）
+
+本次 dev 已实现新装默认启动：`.env` 只需填写以下五项，证书文件和 ACME 目录必须存在。
+
+```dotenv
+TLS_ENABLED=true
+SERVER_NAME=ml.520mall.cc
+SSL_CERT_PATH=/etc/letsencrypt/live/ml.520mall.cc/fullchain.pem
+SSL_KEY_PATH=/etc/letsencrypt/live/ml.520mall.cc/privkey.pem
+ACME_WEBROOT=/root/FrontierCloud/certs/acme
+```
+
+```bash
+docker compose up -d --wait
+```
+
+其他参数均有默认值：公开 GHCR 的 main 发布 `latest` 镜像、SQLite、`./data`、项目 `frontiercloud-gin`、80/443/3478 端口，以及首次启动自动生成的持久密钥。默认 Compose 无构建指令，不再要求填写 `FRONTIERCLOUD_REVISION`，不依赖主机 Python 或手工准备镜像。无 `.env` 时同一命令使用 HTTP/localhost。
+
+`latest` 首次启用要等本次 PR 合并 main，且 main 源码 CI、三个精确版本镜像发布和 main-only 标签更新全部成功；dev 推送本身不会创建这个标签。开发机实际五参数 HTTPS 验证使用已验证的精确版本镜像临时别名，不代表远程标签已经启用。
+
+已有宿主机服务占用默认端口时，可选配置 `HTTP_PORT`、`HTTPS_PORT`、`WEBRTC_STUN_PORT`，独立实例同时设置不同项目名和数据目录。EVOXT 当前 80 端口是保留给生产/Cloudreve 证书续期的共享 ACME 服务，不能直接占用。更换 `.env` 不能迁移旧数据库或身份。`FRONTIERCLOUD_REVISION=<已发布完整 SHA>` 仍可选用于固定版本。
+
+标准项目基线见 [ARCHITECTURE.md](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/ARCHITECTURE.md#fresh-start-configuration-baseline)。
+
 ## 查看现有密钥（含预发布）
 
 预发布位于 RN：`root@23.238.8.233`、SSH 8964，域名 `www4399.sbs`，业务容器名为 `frontiercloud-staging-web-1`。在主机上以 root 执行下列命令即可查看管理登录 Key，无需切换目录：
@@ -68,4 +92,6 @@ RN 上的手工 Nginx 重建还须加入 `-f /opt/frontiercloud-staging/compose.
 
 参考 [.env.storage.example](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/.env.storage.example) 与[存储部署契约](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/storage-appliance.md)。提供证书域名和高位端口（默认 8443）；禁止存储端占用 80/443。生成配对包后五分钟内在主节点导入。
 
-新版部署助手先按指定完整 SHA 查询公开 GHCR 镜像，验证 manifest digest、平台、来源及运行标签，使用不可变 digest 拉取，再 `--no-build` 启动。只有明确确认该版本不存在时才回退到指定提交的 Git archive 本地构建；网络错误、认证失败或完整性错误不可冒充不存在。不得将未提交代码贴上已发布 SHA。版本与验收边界见 [[公开镜像交付|Runtime-Image-Delivery]]。
+高级固定版本部署助手先按指定完整 SHA 查询公开 GHCR 镜像，验证 manifest digest、平台、来源及运行标签，使用不可变 digest 拉取，再 `--no-build` 启动。只有明确确认该版本不存在时才回退到指定提交的 Git archive 本地构建；网络错误、认证失败或完整性错误不可冒充不存在。不得将未提交代码贴上已发布 SHA。版本与验收边界见 [[公开镜像交付|Runtime-Image-Delivery]]。
+
+本次修复： [PR #7](https://github.com/wongyiuming/FrontierCloud-Gin/pull/7)，dev `ba3c9ed25864df04217edc438dbd9fa7d0e0c935`。开发机实际五参数 HTTPS、真实 Compose 默认值/空值/精确版本与 SQLite/MySQL 配置回归通过；[源码 CI](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38104312800)、[正常镜像发布与事件 CD](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38104327778) 均通过。RN 三份运行镜像及 current/target/updater runtime 已匹配该 dev 提交，就绪检查 200；生产存储容器保持原 ID 且健康。尚未合并 main，新默认 latest 标签仍待 main 发布启用。
