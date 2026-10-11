@@ -117,6 +117,10 @@ CERTIFICATE_ACME_DIRECTORY=https://acme-v02.api.letsencrypt.org/directory
 
 替换为本节点域名，必须与 SERVER_NAME / STORAGE_ENDPOINT 一致。安装项目的 `scripts/ops/frontiercloud-certificate.service` 为 systemd 单元，reload 后 enable/start；它以 UID 10001、仅低位绑定能力、5% CPU、128 MiB 内存运行。将 `docker-compose.storage-certificate.yaml` 加入已有存储 Compose 文件，不改数据/秘密绑定、不重配身份。可选覆盖仅增加只读证书状态和 Unix socket 目录，不增加常驻 TCP 80 映射。容器内 STORAGE_CERTIFICATE_DIRECTORY 与 STORAGE_CERTIFICATE_SOCKET 必须一起配置为绝对路径，默认都为空。
 
-先在主节点 Nodes 查询，再申请首个托管证书或开启自动续期。自动续期默认关闭，每六小时检查，剩余不超过 30 天才续期；每主机一个任务，三分钟超时，失败重试至少间隔一小时。新证书原子发布、约五秒内热加载，健康检查同步校验当前对；上传/Range 不需要重启。旧有效证书在申请失败时保留。状态不可用不影响心跳。公网上的 DNS/防火墙须允许验证期间访问 80。共享主机必须持续使用 80 时继续使用原证书管理器，或另行设计 DNS-01；本接口不接收 DNS 凭据，也不会抢占其他业务端口。证书已过期导致主节点不能验证 HTTPS 时，应在本机恢复证书，不关闭 TLS 验证。
+先在主节点 Nodes 查询，再申请首个托管证书或开启自动续期。自动续期默认关闭，每六小时检查，剩余不超过 30 天才续期；每主机一个任务，三分钟超时，失败重试至少间隔一小时。新证书原子发布、约五秒内热加载，健康检查同步校验当前对；上传/Range 不需要重启。旧有效证书在申请失败时保留。状态不可用不影响心跳。公网上的 DNS/防火墙须允许验证期间访问 80。证书已过期导致主节点不能验证 HTTPS 时，应在本机恢复证书，不关闭 TLS 验证。
+
+共享主机已有业务占用 80 时，复用它的 HTTP-01 入口。单独创建 `/opt/frontiercloud-http01/.well-known/acme-challenge`，root/组 10001、2775，只存公共验证令牌；让现有 HTTP 服务为固定存储域名的 `/.well-known/acme-challenge/` 提供该目录。私钥和 ACME 账户仍在独立的 0700 私有状态目录。安装项目的 `scripts/ops/frontiercloud-certificate-webroot.conf` 为 `/etc/systemd/system/frontiercloud-certificate.service.d/webroot.conf`，reload/restart 证书服务。若复用别处的已有目录，须同时调整 drop-in 的固定命令路径与 ReadWritePaths，不修改其他域名的验证入口。
+
+先从公网验证并删除无害的验证目录探针，再在 Nodes 查询，验证方式应显示 `shared_http01`。这时申请和续期由主节点控制，证书服务不占用 80；只创建本次最多 512 字节的 0644 令牌，不覆盖已有文件或符号链接。完成、失败、取消时仅清理本任务的验证文件；重启仅清理与私有日志中哈希一致的令牌，保留被替换或来源不明的文件。现有 HTTP 服务持续运行。未配置复用时，端口占用会明确报错并保留原证书；本接口不接收 DNS 凭据或远程路径。
 
 完整安装、回收、失败代码及恢复边界见[证书控制契约](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/storage-certificate-control.md)。以上是待审核版本配置，不表示生产存储已经升级。
