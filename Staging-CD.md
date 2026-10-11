@@ -1,8 +1,38 @@
-# EVOXT 预发布 CD
+# RN 预发布 CD
 
-`ml.520mall.cc` 为独立业务主节点，使用 `frontiercloud-staging` 项目。
-数据、身份、密钥、Redis 和升级器控制卷均不与生产存储共享。
-生产存储实例只占高位端口，不占用 80/443。
+预发布位于 RN（23.238.8.233，SSH 8964）`https://www4399.sbs`，使用 `frontiercloud-staging` 项目。数据、身份、密钥、Redis 和升级器控制卷与同机生产存储完全隔离；生产存储保留 `https://www4399.sbs:8443`。新预发布由空业务数据初始化，旧 EVOXT 的 Admin Key、媒体预主密钥和业务数据不迁移。查看现有密钥见 [[部署与配置|Deployment-and-Configuration#查看现有密钥含预发布]]。
+
+正常链路为 dev 精确源码 CI 成功 → default-main 可信发布器验证并公开三个不可变镜像 → main-only `staging-cd-main` 签名通知 → RN 9443 接收器持久化去重 → systemd path 唤醒 → 原生 updater 拉取、交接及恢复。通知 202 只代表入队；完成须核对持久化 journal、三个运行组件的完整 SHA 与 `/health/ready`。无轮询 timer；RN 专用证书 hook 不重启生产存储。
+
+RN 迁移现场已验证最终开发源码 ec58992 的 13 项浏览器检查、账号加密录音快照、独立五条 SQL 下载审计及一核 Web 连续五个低于 20% 的采样。Direct/Relay 证明来自已保留的 DEV 五节点矩阵，RN 现场只测 MasterLocal。历史 schema3 首次迁移及真实 1800 秒上传到期证明单列保留。
+
+## 2026-10-11 RN 迁移与正常 CD 验收
+
+[PR #6](https://github.com/wongyiuming/FrontierCloud-Gin/pull/6) 经维护者明确授权、最终精确源码检查及 RN 现场验收后合并为 `8b5cfb9d690db7f160494f449f4adb633924e1e0`。合并树与已验收 ec58992 完全一致。[main CI](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38100389567) 与[三个公开镜像发布](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38100400745) 成功后，dev 快进至该提交。
+
+[dev CI #46](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38100551599) 成功，[正常可信发布与签名通知](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38100571687) 复用已公开的精确镜像并成功通知 RN。接收器 receipt 绑定该 dev run、完整 SHA 与 attempt1。原生 updater 44 秒完成，journal `state=success`、`phase=complete`，current/target/updater runtime SHA 全部一致，维护解除；三个实际镜像均为上述 SHA/schema3，HTTPS readiness 和音乐页通过。五个共机非预发布容器 ID、镜像和运行状态保持，一核 Web 限额经过交接保留。
+
+Docker 容器自身的 Config.Labels 可能继承旧容器的版本元数据；核对实际运行版本应读取持久化 updater journal 与容器 `.Image` 指向的**镜像**标签，不能只看容器的 revision 标签：
+
+```bash
+python3 -c 'import json; s=json.load(open("/var/lib/docker/volumes/frontiercloud-staging_updater_control/_data/status.json")); print({k:s[k] for k in ("state","phase","current_sha","target_sha","updater_runtime_sha")})'
+for component in web updater nginx; do
+  image=$(docker inspect --format '{{.Image}}' "frontiercloud-staging-$component-1")
+  docker image inspect --format '{{index .Config.Labels "frontiercloud.revision"}}' "$image"
+done
+```
+
+RN 保留现有 `/var/www/certbot` 验证目录，`www4399.sbs` 的模拟续期通过。原有 `cargo.8nine64.icu` 的 standalone 续期会与预发布 80 端口冲突，已通过独立 ACME-only 虚拟主机和 Certbot reconfigure 验证切为同一 webroot；该域名只有 challenge 路径可读，其他 HTTP 路径为 404。额外只读模板由 `/opt/frontiercloud-staging/compose.cargo-acme.yaml` 绑定，原生 updater 保留该 bind。手工重建 Nginx 时须加上该 override；只执行 exec 查看密钥不涉及重建。
+
+```bash
+docker compose --env-file /opt/frontiercloud-staging/.env -p frontiercloud-staging \
+  -f /opt/frontiercloud-staging/repo/docker-compose.yaml \
+  -f /opt/frontiercloud-staging/compose.cargo-acme.yaml config -q
+```
+
+EVOXT 的旧预发布七个容器、五个卷、网络、业务目录、身份及媒体密钥、接收器/签名密钥、四个 CD unit、专用系统账号、18 项任务文件和 15 个预发布专用镜像已删除。共用证书已迁到 `/opt/frontiercloud-shared-tls`，生产存储和 Cloudreve 的独立证书续期/HTTP 验证入口保留；生产存储与 Cloudreve 应用容器保持原 ID/镜像，只有两个 HTTPS 代理为更换证书 bind 重建。EVOXT 可用磁盘由约 3.3 GiB 增至 4.6 GiB。未登录或升级生产主节点；生产升级仍由维护者手动执行。
+
+## 2026-10-08 至 2026-10-09 的 EVOXT 历史记录
 
 2026-10-08 本次生产迁移由维护者明确豁免预发布验收：开发机验证通过、
 `dev → main` PR 审查合并后直接切换生产。EVOXT 仅准备配置，不启动服务

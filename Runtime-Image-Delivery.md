@@ -1,5 +1,6 @@
 # Public Native Image Delivery
 
+Current preproduction is RN https://www4399.sbs at 23.238.8.233. PR #6 promoted schema3 source to main 8b5cfb9, and the real trusted publication/signature/event-CD chain completed there on 2026-10-11. EVOXT staging was removed; production storage and Cloudreve were preserved. See [[Staging-CD]] for the exact run links and image/journal verification. Earlier EVOXT checkpoints below are historical evidence.
 ## Current release checkpoint
 
 The current candidate is `a02b7533ed75c5b13c8ddd2cd86779f8518b9b67`.
@@ -117,7 +118,7 @@ Normal delivery is:
    extracted executables or containers while holding package credentials.
 6. A separate main-only signing job verifies the trusted plan, all three
    completed publisher jobs and anonymous manifests, then wakes staging.
-7. EVOXT pulls and installs the images, then passes real live acceptance.
+7. RN pulls and installs the images, then passes real live acceptance.
 8. Normal dev-to-main promotion, exact main CI/images and a separate production
    AdminGUI upgrade follow. Production never auto-upgrades with staging.
 
@@ -130,7 +131,7 @@ Go, Python or test sources. The first historical GitHub compilation measured
 ## External permission prerequisites
 
 Only the CD signing Environment **`staging-cd-main`** requires the exact Branch
-`main` deployment rule. Its `STAGING_CD_SECRET` must match the separate EVOXT
+`main` deployment rule. Its `STAGING_CD_SECRET` must match the separate RN
 trigger service, not the Web container; never log it. Remove dev-accessible
 repository/organization copies of this signing key.
 

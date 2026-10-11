@@ -6,13 +6,13 @@
 
 ## 查看现有密钥（含预发布）
 
-预发布 `ml.520mall.cc` 的业务容器名为 `frontiercloud-staging-web-1`。在主机上以 root 执行下列命令即可查看管理登录 Key，无需切换目录：
+预发布位于 RN：`root@23.238.8.233`、SSH 8964，域名 `www4399.sbs`，业务容器名为 `frontiercloud-staging-web-1`。在主机上以 root 执行下列命令即可查看管理登录 Key，无需切换目录：
 
 ```bash
 docker exec frontiercloud-staging-web-1 cat /run/frontiercloud-secrets/admin_key
 ```
 
-在 `https://ml.520mall.cc/api/v1/media/admin/` 登录时使用这个 `admin_key`。普通 Karaoke 用户使用各自账号密码，不使用 Admin Key。重建 Web 容器后仍读取持久卷中的现有密钥；`docker logs <web容器> | grep token` 没有输出不表示密钥不存在。
+在 `https://www4399.sbs/api/v1/media/admin/` 登录时使用这个 `admin_key`。普通 Karaoke 用户使用各自账号密码，不使用 Admin Key。重建 Web 容器后仍读取持久卷中的现有密钥；`docker logs <web容器> | grep token` 没有输出不表示密钥不存在。
 
 各份密钥的用途和容器内路径如下；查看文字文件时，把上述命令中的文件名换成对应名称即可：
 
@@ -59,6 +59,8 @@ docker compose \
 - 文字密钥卷：`frontiercloud-staging_runtime_secrets`，当前挂载源为 `/var/lib/docker/volumes/frontiercloud-staging_runtime_secrets/_data`。
 - 媒体预主密钥：`/opt/frontiercloud-staging/data/media-keys/media-premaster.key`。
 - CD 事件签名密钥：`/etc/frontiercloud-staging-trigger/secret`，不在 Web 密钥卷中，也不用于管理登录；对应 GitHub `STAGING_CD_SECRET`，与媒体密钥独立。
+
+RN 上的手工 Nginx 重建还须加入 `-f /opt/frontiercloud-staging/compose.cargo-acme.yaml`，保留共机 Cargo 域名的 ACME-only 验证入口；现有密钥查看 exec 命令不重建容器。详情见 [[RN 预发布 CD|Staging-CD]]。
 
 其他部署须使用自己的项目和容器，不能套用预发布卷。查看无需重新初始化密钥或删除卷；实际密钥值不要粘贴到公开 Wiki、Issue 或日志。
 

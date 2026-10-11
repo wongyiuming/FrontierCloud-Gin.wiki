@@ -1,6 +1,6 @@
 # 发布与数据库迁移
 
-新仓库仅 `dev` / `main`；先开发机验证、推送 dev、等待精确 dev CI 成功及 EVOXT CD 完整验收，再创建同仓库 `dev → main` PR，经检查及 GitHub 自动审查后发布。合并后 fast-forward dev；不 force-push。旧 FrontierCloud 仓库不改名、不改写。CD 的 202 通知不代表验收通过，必须确认原生日志 complete、业务与升级器版本匹配及站点就绪。
+新仓库仅 `dev` / `main`；先开发机验证、推送 dev、等待精确 dev CI 成功及 RN CD 完整验收，再创建同仓库 `dev → main` PR，经检查及 GitHub 自动审查后发布。合并后 fast-forward dev；不 force-push。旧 FrontierCloud 仓库不改名、不改写。CD 的 202 通知不代表验收通过，必须确认原生日志 complete、业务与升级器版本匹配及站点就绪。
 
 2026-10-08 本次迁移按维护者授权跳过预发布；不省略开发机验证、PR
 和合并。2026-10-09 维护者取消本对话当前和后续人工代码审查，后续交给 Codex GitHub 自动审查，仅使用已有 Code Review 额度，不购买额外额度。已核实新仓库自动审查开关开启、继承个人智能触发偏好，“使用点数进行审查”关闭；将仓库范围明确改为“所有 PR”的两次保存均被设置服务拒绝，因此不能声称所有 PR 模式已保存。
