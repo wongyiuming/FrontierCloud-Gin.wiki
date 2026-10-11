@@ -8,4 +8,4 @@
 
 `cluster-release` / `cluster-release-manifest` 和跨节点升级 RPC 已退役。不要使用旧 Wiki 中从节点 GUI 初始化或整群版本分发步骤。维护/恢复命令不是普通新装命令，必须先备份并了解所有权约束。
 
-待发布的可选宿主机命令：`certificate-agent --hostname storage.4399.com --directory /opt/frontiercloud-storage/certificate-state --socket /run/frontiercloud-certificate/control.sock --acme-directory https://acme-v02.api.letsencrypt.org/directory`。优先使用项目提供的受限 systemd 单元；主节点从 Nodes 控制续期，私钥不上传。共享主机可安装 `frontiercloud-certificate-webroot.conf`，用本机固定的 `--http01-directory` 复用既有 HTTP-01 目录，不中断已有 80 端口业务。见 [[部署与配置|Deployment-and-Configuration#待发布可选存储证书服务]]。
+待发布的证书命令由 Compose 容器运行：`init-certificate` 初始化固定挂载卷后退出；`certificate-agent --container` 提供固定域名控制；`certificate-healthcheck` / `certificate-status` 用于容器内只读诊断。不要把二进制复制到宿主机或安装 systemd / sysusers。主节点从 Nodes 控制申请与续期，私钥不上传。共享 HTTP-01 与显式临时 80 的 Compose 配置见 [[部署与配置|Deployment-and-Configuration#待发布compose-存储证书服务]]。

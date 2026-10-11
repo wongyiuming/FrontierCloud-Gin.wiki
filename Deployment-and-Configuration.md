@@ -106,23 +106,20 @@ RN 上的手工 Nginx 重建还须加入 `-f /opt/frontiercloud-staging/compose.
 
 在唯一源码目录执行 `docker compose up -d --wait`。通过 Admin 更新后，手工重建前仍须核对实际运行版本及固定版本，避免旧固定值覆盖新容器。生产证书续期已通过 webroot 模拟验证，部署钩子重启当前 Nginx 容器加载证书，保持运行镜像与挂载配置。
 
-## 待发布：可选存储证书服务
+## 待发布：Compose 存储证书服务
 
-从同一已审核精确 main Web 镜像取出原生二进制，安装为宿主机 `/usr/local/libexec/frontiercloud`（root 拥有，0755）。先安装并执行 `scripts/ops/frontiercloud-certificate.sysusers`，注册专用宿主机账户 frontiercloud-certificate；用 `id -u` / `id -g` 确认都是 10001 后，新建 `/opt/frontiercloud-storage/certificate-state`（UID/GID 10001，0700）。若 10001 已属于无关账户，停止安装，不重分配或删除原账户。容器数字 UID 不能代替宿主机账户注册。再以 root/0600 保存 `/etc/frontiercloud-certificate.env`：
+证书控制全部由 Docker/Compose 构建和运行。旧宿主机二进制、systemd、sysusers 方案已撤回；不要照旧版本安装宿主服务或账户。证书容器复用同一已审核精确 Web 镜像及 Dockerfile，不另下载组件，不接入 Docker socket、宿主 PID 或服务管理器。
 
-```dotenv
-CERTIFICATE_HOSTNAME=storage.4399.com
-CERTIFICATE_ACME_DIRECTORY=https://acme-v02.api.letsencrypt.org/directory
-```
+准备已审核的精确镜像后，将 `docker-compose.storage-certificate.yaml` 加入已有 `docker-compose.storage.yaml`，执行 `up -d --no-build`。同一 Compose 构建定义包含退出式 `certificate-init` 与 `certificate-agent`；初始化只处理三个明确挂载的卷根目录。保留现有数据、秘密、启动证书和身份，不执行 `down -v`。
 
-替换为本节点域名，必须与 SERVER_NAME / STORAGE_ENDPOINT 一致。安装项目的 `scripts/ops/frontiercloud-certificate.service` 为 systemd 单元，reload 后 enable/start；它以 UID 10001、仅低位绑定能力、5% CPU、128 MiB 内存运行。将 `docker-compose.storage-certificate.yaml` 加入已有存储 Compose 文件，不改数据/秘密绑定、不重配身份。可选覆盖仅增加只读证书状态和 Unix socket 目录，不增加常驻 TCP 80 映射。容器内 STORAGE_CERTIFICATE_DIRECTORY 与 STORAGE_CERTIFICATE_SOCKET 必须一起配置为绝对路径，默认都为空。
+证书服务使用只读 rootfs、no-new-privileges、0.05 CPU、128 MiB、无 swap、24 PIDs。默认桥接网络、全部能力移除、不发布任何 TCP 端口。容器 UID 0 / GID 10001 不需要注册宿主账户。证书状态、控制 socket 和公共验证令牌使用三个独立的项目级 Docker 卷；卷在容器重建后保留，Web 的原有只读挂载仍能连接新 socket。Web 仅能读取组权限 0750/0640 的 TLS 对，ACME 账户、任务日志和锁保持 0600 私有权限。
 
-先在主节点 Nodes 查询，再申请首个托管证书或开启自动续期。自动续期默认关闭，每六小时检查，剩余不超过 30 天才续期；每主机一个任务，三分钟超时，失败重试至少间隔一小时。新证书原子发布、约五秒内热加载，健康检查同步校验当前对；上传/Range 不需要重启。旧有效证书在申请失败时保留。状态不可用不影响心跳。公网上的 DNS/防火墙须允许验证期间访问 80。证书已过期导致主节点不能验证 HTTPS 时，应在本机恢复证书，不关闭 TLS 验证。
+共享主机已有 HTTP 服务时，默认复用它的 HTTP-01 入口：让该服务只读挂载公共验证卷并提供固定域名的 `/.well-known/acme-challenge/`。已有验证目录也可以通过 `docker-compose.storage-certificate-webroot.yaml` 明确绑定给证书容器；它只写公共令牌，不改其他域名的路由、私钥或服务。该模式不新增监听，RN 共享的预发布 80/443 可以继续运行。
 
-共享主机已有业务占用 80 时，复用它的 HTTP-01 入口。单独创建 `/opt/frontiercloud-http01/.well-known/acme-challenge`，root/组 10001、2775，只存公共验证令牌；让现有 HTTP 服务为固定存储域名的 `/.well-known/acme-challenge/` 提供该目录。私钥和 ACME 账户仍在独立的 0700 私有状态目录。安装项目的 `scripts/ops/frontiercloud-certificate-webroot.conf` 为 `/etc/systemd/system/frontiercloud-certificate.service.d/webroot.conf`，reload/restart 证书服务。若复用别处的已有目录，须同时调整 drop-in 的固定命令路径与 ReadWritePaths，不修改其他域名的验证入口。
+独立 Linux 主机无既有 HTTP 入口时，再加入 `docker-compose.storage-certificate-temporary.yaml`。该显式 overlay 只共享网络命名空间并增加 NET_BIND_SERVICE，不共享宿主进程或 Docker 控制。Go 服务只在验证期间绑定 80，成功、失败、取消或容器退出后释放；空闲时不占用 80。若已有服务占用 80，返回冲突并保留现有证书，不停止该服务。
 
-先从公网验证并删除无害的验证目录探针，再在 Nodes 查询，验证方式应显示 `shared_http01`。这时申请和续期由主节点控制，证书服务不占用 80；只创建本次最多 512 字节的 0644 令牌，不覆盖已有文件或符号链接。完成、失败、取消时仅清理本任务的验证文件；重启仅清理与私有日志中哈希一致的令牌，保留被替换或来源不明的文件。现有 HTTP 服务持续运行。未配置复用时，端口占用会明确报错并保留原证书；本接口不接收 DNS 凭据或远程路径。
+主节点 Nodes 可显式查询、申请/续期和开关自动续期。自动续期默认关闭，每六小时检查，剩余不超过 30 天才续期；每主机一个任务，三分钟超时，失败重试至少间隔一小时。新证书原子发布并热加载；旧有效证书在申请失败时保留。证书控制故障不影响媒体、HTTPS 就绪或心跳。初次配对仍须有有效受信任的启动证书，不能关闭 TLS 验证。
 
-完整安装、回收、失败代码及恢复边界见[证书控制契约](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/storage-certificate-control.md)。以上是待审核版本配置，不表示生产存储已经升级。
+只有有效存储关系和认证 Admin/CSRF 可以操作，网络请求不能指定域名、CA、目录或命令。公开 CA 实际签发仍须目标 DNS、防火墙和验证入口可用。完整配置、失败代码及恢复边界见[证书控制契约](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/storage-certificate-control.md)。
 
-开发验收：[PR #9](https://github.com/wongyiuming/FrontierCloud-Gin/pull/9)，dev `3049be83f55b376a959f6e631b96ccc1913ff6ac`。SQLite / MySQL 两套真实五节点矩阵均执行并通过，零跳过；每个 Web 限制 1 CPU，业务完成后的五秒恢复样本最高为单核 4.821%。Chromium 证书控制、共享入口显示、手机布局及现有播放 / 加密生命周期均通过，五秒 CPU 恢复样本最高为 0.418%。真实 systemd 非 root、5% CPU、128 MiB 限制下，两种 HTTP-01 模式的模拟 CA 全流程与取消 / 碰撞 / 重启恢复通过。测试资源已按项目回收。[源码 CI](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38113552999) 和[正常镜像发布 / 事件 CD](https://github.com/wongyiuming/FrontierCloud-Gin/actions/runs/38113568605) 成功，RN 预发布三份实际镜像、current / target / updater runtime 与上述 dev 完全一致，ready 200、Admin 与实际 JS 资产检查通过。五个非预发布容器的 ID、镜像和状态保持不变，退出 RN 前已执行清理。本次未合并 main 或升级生产节点；公开 CA 实际签发仍须目标主机 DNS、防火墙和验证入口可用。
+[PR #9](https://github.com/wongyiuming/FrontierCloud-Gin/pull/9) 正在重新验收 Compose 修正版；旧 `3049be8` 的宿主机服务验收不能作为新方案发布证据。新的精确源码、容器重建/权限/TLS/临时端口、完整五节点矩阵、Chromium 与正常预发布 CD 证据将在全部通过后更新。
