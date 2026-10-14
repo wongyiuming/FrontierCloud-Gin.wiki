@@ -1,5 +1,19 @@
 # RN 预发布 CD
 
+## 当前运维入口（2026-10-14）
+
+当前 updater 清理交付见 [PR #15](https://github.com/wongyiuming/FrontierCloud-Gin/pull/15)，公开版本为 `fc6adc75c7cdb9064163f938a31f176add843e0a`。源码、Updater 镜像发布、fc 的 Updater 校验与旧 CD 入口已移除。保留证书 `certificate-agent`，它只负责 TLS 生命周期，不承担项目升级。
+
+当前发布只编译、发布 Web/Nginx 两种镜像；证书 agent 使用 Web 镜像中的证书命令。升级由每台主机显式执行 `fc upgrade plan/apply/open`，无自动整群发布、后台 Docker socket 升级或现场源码编译。数据库代际为 7，本次没有 DDL 变化。
+
+现行命令、备份和恢复边界见 [[fc 手动升级与边界|Operator-Upgrades]]，源码契约以 main 的 [运维手册](https://github.com/wongyiuming/FrontierCloud-Gin/blob/main/docs/operator-manual.md) 和 [升级契约](https://github.com/wongyiuming/FrontierCloud-Gin/blob/main/docs/operator-upgrade.md) 为准。RN 预生产和外部 CD 已退役，不能声称完成 live staging 验收。
+
+本次生产执行状态见 [[fc 手动升级与边界|Operator-Upgrades]]；公开发布成功不等于生产更新完成。
+
+<details>
+<summary>2026-10-11 及此前的历史记录（旧命令及版本不用于当前部署）</summary>
+
+
 > 当前状态：2026-10-11 所有者已撤销 RN 预发布与 CD，专用容器、卷、接收器和 Runner 已清理；生产存储及其他应用保留。STAGING_CD_ENABLED=false。以下旧预发布步骤仅为历史记录，不能用于现行部署。自动 TLS 改造见 [[Deployment-and-Configuration]]，已发布 main/latest（785af2d2c459）；这不恢复预发布与 CD。
 
 预发布位于 RN（23.238.8.233，SSH 8964）`https://www4399.sbs`，使用 `frontiercloud-staging` 项目。数据、身份、密钥、Redis 和升级器控制卷与同机生产存储完全隔离；生产存储保留 `https://www4399.sbs:8443`。新预发布由空业务数据初始化，旧 EVOXT 的 Admin Key、媒体预主密钥和业务数据不迁移。查看现有密钥见 [[部署与配置|Deployment-and-Configuration#查看现有密钥含预发布]]。
@@ -99,3 +113,5 @@ robots/sitemap/HTTP2/readiness 终验通过，同机生产存储和 Cloudreve �
 
 生产仍只接受同仓库审核后的 `dev → main` 发布。
 详见 [源码内的操作契约](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/staging-cd.md)。
+
+</details>

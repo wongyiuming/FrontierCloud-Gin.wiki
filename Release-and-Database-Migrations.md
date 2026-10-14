@@ -1,5 +1,19 @@
 # 发布与数据库迁移
 
+## 当前运维入口（2026-10-14）
+
+当前 updater 清理交付见 [PR #15](https://github.com/wongyiuming/FrontierCloud-Gin/pull/15)，公开版本为 `fc6adc75c7cdb9064163f938a31f176add843e0a`。源码、Updater 镜像发布、fc 的 Updater 校验与旧 CD 入口已移除。保留证书 `certificate-agent`，它只负责 TLS 生命周期，不承担项目升级。
+
+当前发布只编译、发布 Web/Nginx 两种镜像；证书 agent 使用 Web 镜像中的证书命令。升级由每台主机显式执行 `fc upgrade plan/apply/open`，无自动整群发布、后台 Docker socket 升级或现场源码编译。数据库代际为 7，本次没有 DDL 变化。
+
+现行命令、备份和恢复边界见 [[fc 手动升级与边界|Operator-Upgrades]]，源码契约以 main 的 [运维手册](https://github.com/wongyiuming/FrontierCloud-Gin/blob/main/docs/operator-manual.md) 和 [升级契约](https://github.com/wongyiuming/FrontierCloud-Gin/blob/main/docs/operator-upgrade.md) 为准。RN 预生产和外部 CD 已退役，不能声称完成 live staging 验收。
+
+本次生产执行状态见 [[fc 手动升级与边界|Operator-Upgrades]]；公开发布成功不等于生产更新完成。
+
+<details>
+<summary>2026-10-11 及此前的历史记录（旧命令及版本不用于当前部署）</summary>
+
+
 ## 当前生产版本与首次证书拓扑迁移
 
 2026-10-11 三个生产节点已按所有者更新指令迁移至正式 main `785af2d2c4595d210bf3bf2de8d39ef6f0b42983`，使用 Go 签发的 Let’s Encrypt 证书。RN 原 schema 2 安全迁至 3，其他节点保持 3；数据库、全部媒体、身份及配对凭据独立离机备份并完整核对。Direct 443 rebind 使用原生维护 gate 和签名身份校验。首次证书拓扑切换由维护者独立执行，没有把它伪装成普通自动升级；之后使用新 Compose 持久证书拓扑。无全局 Docker prune 或业务数据删除。实际版本与公网验收见 [[Audit-and-Validation]]。
@@ -36,3 +50,5 @@ SQLite 停写关连接后完整离线备份，或使用 SQLite backup API / VACU
 业务 SQL 冷备份是恢复工件，存储端以文件保存，不运行数据库容器。它不包含全部身份密钥、关系、日志和媒体；完整灾备必须单独保存这些内容。
 
 既有盘不能靠删除主节点关系、重建身份后重新配对恢复。必须保留稳定 ID 与所有权并完成验证过的交接。[主节点版本管理](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/master-self-release.md)；[存储迁移安全](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/storage-appliance.md)。
+
+</details>

@@ -1,5 +1,19 @@
 # 部署与配置
 
+## 当前运维入口（2026-10-14）
+
+当前 updater 清理交付见 [PR #15](https://github.com/wongyiuming/FrontierCloud-Gin/pull/15)，公开版本为 `fc6adc75c7cdb9064163f938a31f176add843e0a`。源码、Updater 镜像发布、fc 的 Updater 校验与旧 CD 入口已移除。保留证书 `certificate-agent`，它只负责 TLS 生命周期，不承担项目升级。
+
+当前发布只编译、发布 Web/Nginx 两种镜像；证书 agent 使用 Web 镜像中的证书命令。升级由每台主机显式执行 `fc upgrade plan/apply/open`，无自动整群发布、后台 Docker socket 升级或现场源码编译。数据库代际为 7，本次没有 DDL 变化。
+
+现行命令、备份和恢复边界见 [[fc 手动升级与边界|Operator-Upgrades]]，源码契约以 main 的 [运维手册](https://github.com/wongyiuming/FrontierCloud-Gin/blob/main/docs/operator-manual.md) 和 [升级契约](https://github.com/wongyiuming/FrontierCloud-Gin/blob/main/docs/operator-upgrade.md) 为准。RN 预生产和外部 CD 已退役，不能声称完成 live staging 验收。
+
+本次生产执行状态见 [[fc 手动升级与边界|Operator-Upgrades]]；公开发布成功不等于生产更新完成。
+
+<details>
+<summary>2026-10-11 及此前的历史记录（旧命令及版本不用于当前部署）</summary>
+
+
 自动 TLS 已发布并在生产业务、Direct、Relay 三个节点完成迁移。新装步骤仍不能当成原盘无损迁移步骤。
 
 业务主节点默认 Gin + SQLite，唯一数据库替代是 Gin + MySQL。业务 Compose 保留 Nginx、Redis、可选 MySQL、coturn 和本机升级器。
@@ -83,3 +97,5 @@ docker compose exec -T web /app/frontiercloud certificate-ready
 域名 DNS、公网 HTTP-01 TCP 80 和实际 HTTPS 入口仍是部署前置条件；DNS-01 暂未实现。端口冲突、DNS/CAA、CA 授权及限流失败保持诊断和退避，首次失败不开放明文业务，续期失败保留仍然有效的旧证书。账户、完整证书代际与业务数据必须独立备份，不能使用删卷或清理缓存代替恢复。
 
 存量外部证书的迁移助手、旧产品证书卷恢复与首次拓扑切换步骤见[自动 TLS 迁移说明](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dev/docs/automatic-tls-migration.md)。Direct 由旧 8443 转到 443 还需要受保护的 endpoint/rebind 操作，保留身份及配对关系。[PR #9](https://github.com/wongyiuming/FrontierCloud-Gin/pull/9) 已合并；[PR #10](https://github.com/wongyiuming/FrontierCloud-Gin/pull/10) 补齐 Direct 443 endpoint 事务校验，保留 Relay 高端口。三节点实际迁移见 [[Audit-and-Validation]]。
+
+</details>

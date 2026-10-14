@@ -1,5 +1,19 @@
 # FrontierCloud-Gin
 
+## 当前运维入口（2026-10-14）
+
+当前 updater 清理交付见 [PR #15](https://github.com/wongyiuming/FrontierCloud-Gin/pull/15)，公开版本为 `fc6adc75c7cdb9064163f938a31f176add843e0a`。源码、Updater 镜像发布、fc 的 Updater 校验与旧 CD 入口已移除。保留证书 `certificate-agent`，它只负责 TLS 生命周期，不承担项目升级。
+
+当前发布只编译、发布 Web/Nginx 两种镜像；证书 agent 使用 Web 镜像中的证书命令。升级由每台主机显式执行 `fc upgrade plan/apply/open`，无自动整群发布、后台 Docker socket 升级或现场源码编译。数据库代际为 7，本次没有 DDL 变化。
+
+现行命令、备份和恢复边界见 [[fc 手动升级与边界|Operator-Upgrades]]，源码契约以 main 的 [运维手册](https://github.com/wongyiuming/FrontierCloud-Gin/blob/main/docs/operator-manual.md) 和 [升级契约](https://github.com/wongyiuming/FrontierCloud-Gin/blob/main/docs/operator-upgrade.md) 为准。RN 预生产和外部 CD 已退役，不能声称完成 live staging 验收。
+
+本次生产执行状态见 [[fc 手动升级与边界|Operator-Upgrades]]；公开发布成功不等于生产更新完成。
+
+<details>
+<summary>2026-10-11 及此前的历史记录（旧命令及版本不用于当前部署）</summary>
+
+
 本 Wiki 位于独立的 GitHub Wiki 仓库，不加入应用 Git 追踪。
 
 架构为一个业务主节点与 only_stroge 存储节点。当前 main/dev 为 `785af2d2c4595d210bf3bf2de8d39ef6f0b42983`，PR #9 / #10 已合并，公开 main/latest 已发布：Go 自动管理所有节点证书，业务 Nginx HTTPS、存储 Go HTTPS；Direct 固定 443，Relay 默认 8443 且不常驻宿主 80/443，存储验证期间临时使用 80。Python 应用源码删除，Python 脚本保留。生产三个节点已按所有者指令升级并使用 Go 申请的 Let’s Encrypt 正式证书，验收见 [[Audit-and-Validation]]。RN 预发布和 CD 已于 2026-10-11 撤销，保留生产存储及其他应用。
@@ -29,3 +43,5 @@
 - [[验证证据|Audit-and-Validation]]
 - [[目录改名恢复与车机首屏诊断|Rename-Recovery-and-First-Load]]
 - [[公开网站安全：成因与实际影响|Public-Security-Baseline]]
+
+</details>
