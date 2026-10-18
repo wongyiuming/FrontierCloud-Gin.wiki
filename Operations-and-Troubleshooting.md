@@ -1,27 +1,28 @@
-# 运维与排障
+# 运维、证书与排障
 
-## 当前运维入口（2026-10-14）
+日常检查使用 `foc status`，诊断使用 `foc diagnose` / `foc logs`。
+多个已登记部署需 `--directory` 明确选择；`foc version` 是工具版本，不是业务版本。
 
-当前 updater 清理交付见 [PR #15](https://github.com/wongyiuming/FrontierCloud-Gin/pull/15)，公开版本为 `fc6adc75c7cdb9064163f938a31f176add843e0a`。源码、Updater 镜像发布、fc 的 Updater 校验与旧 CD 入口已移除。保留证书 `certificate-agent`，它只负责 TLS 生命周期，不承担项目升级。
+| 观察 | 含义 |
+| --- | --- |
+| `business_read=unverified`、退出码 3 | 只读状态没读取真实媒体；不代表播放失败 |
+| `certificate=blocked`、退出码 2 | 证书检查有阻断项，查看具体分类和时间 |
+| 容器 Running | 只证明进程运行，不证明 HTTPS、证书一致或业务读取正常 |
+| 升级准备后失败 | 保留任务、恢复材料和维护边界；不要手动删锁或开放 |
 
-当前发布只编译、发布 Web/Nginx 两种镜像；证书 agent 使用 Web 镜像中的证书命令。升级由每台主机显式执行 `fc upgrade plan/apply/open`，无自动整群发布、后台 Docker socket 升级或现场源码编译。数据库代际为 7，本次没有 DDL 变化。
+## certificate-agent 的职责
 
-现行命令、备份和恢复边界见 [[fc 手动升级与边界|Operator-Upgrades]]，源码契约以 main 的 [运维手册](https://github.com/wongyiuming/FrontierCloud-Gin/blob/main/docs/operator-manual.md) 和 [升级契约](https://github.com/wongyiuming/FrontierCloud-Gin/blob/main/docs/operator-upgrade.md) 为准。RN 预生产和外部 CD 已退役，不能声称完成 live staging 验收。
+它运行 Web 镜像里的 Go 自动证书控制器，只负责签发、续期、持久账户和发布完整证书对。
+不是项目更新器，不管理 Docker，不需要 systemctl。上限 0.05 CPU / 128 MiB。
+业务由 Nginx 提供 HTTPS；存储由 Go 提供 HTTPS。Relay 空闲时不占 80/443，
+但证书校验会临时占用 80，临时预发布必须让出端口。
 
-本次生产执行状态见 [[fc 手动升级与边界|Operator-Upgrades]]；公开发布成功不等于生产更新完成。
+Admin 的“已生效、握手已验证、线上证书一致、控制器运行中、最近错误无”表示该次观察正常。
+foc 与 GUI 的观察时间可能不同。DNS、连接、超时、TLS 验证失败和成功握手后的指纹不一致
+是不同错误；探测未完成不能当作证书已经不一致。旧证书有效也不等于新证书部署成功。
 
-<details>
-<summary>2026-10-11 及此前的历史记录（旧命令及版本不用于当前部署）</summary>
+Admin 可查看并审计下载证书/密钥，不提供上传、路径选择、手动续期或关闭自动续期。
+Storage 的密钥导出加密到浏览器，Master 只转发密文。下载物按私钥保护。
 
-
-> 当前状态：2026-10-11 所有者已撤销 RN 预发布与 CD，专用容器、卷、接收器和 Runner 已清理；生产存储及其他应用保留。STAGING_CD_ENABLED=false。以下旧预发布步骤仅为历史记录，不能用于现行部署。自动 TLS 改造见 [[Deployment-and-Configuration]]，已发布 main/latest（785af2d2c459）；这不恢复预发布与 CD。
-
-优先只读检查：HTTPS readiness、容器状态、主节点可观察状态、配额及请求 ID。存储端没有 Admin GUI，通过主节点管理；本机 `storage-status` 给出只读、去密钥的身份/关系状态。
-
-`storage-pair` 只在未配对时输出五分钟一次性签名包；已配对重启不重新发包。不要公开配对包、Admin Key、私钥、Cookie 或原始认证日志。
-
-备份失败不等于节点离线。不要以重置身份、直接 SQL 删除记录或磁盘手动改名替代产品事务。不要执行 `down -v`、全局 prune 或删除数据目录来“迁移”。
-
-RN 预发布运行于 `www4399.sbs` 的 80/443（SSH `root@23.238.8.233 -p 8964`）；同机生产存储实例独立使用 8443，不跟随主节点版本同步。dev 成功 CI 事件触发预发布 CD，无五分钟轮询。网站安全加固这轮不自动更新生产、不修改 DNS，生产升级由维护者执行。安全问题成因及人工配置待办见 [[公开网站安全|Public-Security-Baseline]]。
-
-</details>
+详见[证书契约](https://github.com/wongyiuming/FrontierCloud-Gin/blob/main/docs/storage-certificate-control.md)和
+[foc 诊断细节](https://github.com/wongyiuming/FrontierCloud-Gin/blob/main/docs/operator-manual.md#daily-checks)。
