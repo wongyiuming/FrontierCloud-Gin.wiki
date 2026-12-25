@@ -1,28 +1,16 @@
-# 运维、证书与排障
+# 安装、证书与运行排障
 
-日常检查使用 `foc status`，诊断使用 `foc diagnose` / `foc logs`。
-多个已登记部署需 `--directory` 明确选择；`foc version` 是工具版本，不是业务版本。
+在对应项目目录执行[[常用命令|Command-Reference]]。先确认 `compose.yaml`、`compose.override.yaml`、`.env` 都存在，再按现象排查。
 
-| 观察 | 含义 |
+| 现象 | 优先检查 |
 | --- | --- |
-| `business_read=unverified`、退出码 3 | 只读状态没读取真实媒体；不代表播放失败 |
-| `certificate=blocked`、退出码 2 | 证书检查有阻断项，查看具体分类和时间 |
-| 容器 Running | 只证明进程运行，不证明 HTTPS、证书一致或业务读取正常 |
-| 升级准备后失败 | 保留任务、恢复材料和维护边界；不要手动删锁或开放 |
+| 找不到配置文件 | 当前目录、下载结果和 YAML 校验和。新安装请复制完整的 [v1.0.0 安装命令](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dd7f781fb079f25f8af16789ba027f8d5dab224c/README.md)。 |
+| 缺少版本或拉取失败 | 发布提交、镜像摘要、Docker 权限、注册表连通性。不要临时改用本地构建。 |
+| 容器健康但 HTTPS 未就绪 | 证书状态、DNS、HTTP-01 的 TCP 80、主机到自身公网 HTTPS 的连通性。 |
+| 端口监控失败 | 宿主机的 IPv4 和 IPv6 NAT 表、NFLOG 及容器所需网络权限。 |
+| 主站 502 或管理目录 403 | Web 与 Nginx 是否共享项目套接字，转发的 Host、协议、客户端 IP 是否正确。不要扩大网段信任。 |
+| 存储离线 | 先核对该节点、证书、地址及既定传输策略。密钥签发成功不代表密文已经可读。 |
 
-## certificate-agent 的职责
+`docker compose logs --tail=80 certificate-agent host-port-monitor web` 可查看近期日志。主站另查 Nginx。日志可能含有效配对包，勿公开粘贴。证书服务负责签发与续期，应用版本由管理员维护。
 
-它运行 Web 镜像里的 Go 自动证书控制器，只负责签发、续期、持久账户和发布完整证书对。
-不是项目更新器，不管理 Docker，不需要 systemctl。上限 0.05 CPU / 128 MiB。
-业务由 Nginx 提供 HTTPS；存储由 Go 提供 HTTPS。Relay 空闲时不占 80/443，
-但证书校验会临时占用 80，临时预发布必须让出端口。
-
-Admin 的“已生效、握手已验证、线上证书一致、控制器运行中、最近错误无”表示该次观察正常。
-foc 与 GUI 的观察时间可能不同。DNS、连接、超时、TLS 验证失败和成功握手后的指纹不一致
-是不同错误；探测未完成不能当作证书已经不一致。旧证书有效也不等于新证书部署成功。
-
-Admin 可查看并审计下载证书/密钥，不提供上传、路径选择、手动续期或关闭自动续期。
-Storage 的密钥导出加密到浏览器，Master 只转发密文。下载物按私钥保护。
-
-详见[证书契约](https://github.com/wongyiuming/FrontierCloud-Gin/blob/main/docs/storage-certificate-control.md)和
-[foc 诊断细节](https://github.com/wongyiuming/FrontierCloud-Gin/blob/main/docs/operator-manual.md#daily-checks)。
+[证书与网络配置](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dd7f781fb079f25f8af16789ba027f8d5dab224c/docs/storage-certificate-control.md) · [恢复程序](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dd7f781fb079f25f8af16789ba027f8d5dab224c/docs/compose-rebuild.md)
