@@ -1,47 +1,23 @@
-# 安装与配置
+# 新建主站或存储节点
 
-## 新建业务站点
+## 准备主机
 
-在新的部署目录放置当前发布的 Compose 文件，DNS 指向本机，确保标准端口可达。
-HTTPS 的 `.env` 最少只需：
+每个角色使用独立的 Linux amd64 主机。准备本机 rootful Docker Engine、带镜像锁定功能的 Compose 插件、Bash、curl、grep、timeout、sha256sum 和可用的系统 CA。主机需要能访问 raw.githubusercontent.com、GHCR，主站还需访问 Docker Hub。
 
-```dotenv
-TLS_ENABLED=true
-SERVER_NAME=media.example.com
-```
+部署前阅读[宿主网络要求](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dd7f781fb079f25f8af16789ba027f8d5dab224c/protocol/v2/native-deployment.md#host-requirements)。端口监控容器具有主机网络和 NET_ADMIN 权限，会操作宿主机防火墙。保留独立的救援入口。已有部署请先看[[重建与回退|Operator-Upgrades]]。
 
-```sh
-docker compose up -d --wait
-```
+## 复制命令
 
-默认拉取公开 main/latest Web/Nginx 镜像，SQLite，自动初始化持久密钥；不现场编译。
-首次证书失败不会退到明文业务。无 `.env` 时仍支持本机 HTTP 启动。
-已有数据不得套用空库初始化。更换 DB_TYPE、目录或域名不是数据迁移。
+打开 [v1.0.0 安装命令](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dd7f781fb079f25f8af16789ba027f8d5dab224c/README.md)，在可写目录的交互式 Bash 中粘贴第一个完整代码块。按提示选择角色，再输入指向本机的公网域名或裸 IPv4 地址，不带协议、端口或路径。主机也须能访问自己的 HTTPS 地址。为首次签发及后续续期保留公网 TCP 80。
 
-首次 Admin 密钥在本部署 Compose 目录读取，勿公开输出：
+| 输入 | 业务端口 | 工作目录 |
+| --- | --- | --- |
+| `site` 或回车 | TCP 443、3478 和 UDP 3478 | frontiercloud-site |
+| `direct` | TCP 443 和 UDP 3478 | frontiercloud-direct |
+| `relay` | 主站可访问的 TCP 8443 和 UDP 3478 | frontiercloud-relay |
 
-```sh
-docker compose exec -T web cat /run/frontiercloud-secrets/admin_key
-```
+## 第一次访问
 
-## 运维包与全局 foc
+进入对应目录。保留 `compose.yaml`、`compose.override.yaml`、`.env`、数据目录和命名卷。主站访问 `https://你的域名/api/v1/media/admin/login`。存储节点在 HTTPS 就绪后生成配对包，在主站管理界面完成配对、启用及分配容量。密钥与配对包只在私密终端查看，具体命令见 [v1.0.0 安装命令](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dd7f781fb079f25f8af16789ba027f8d5dab224c/README.md) 下方的 First access。
 
-不取完整源码可用发布的 `scripts/get-fc.sh` 提取运维包，在包内运行 `./fc doctor`
-和 `./fc install master` / `./fc install storage`。包内二进制叫 fc，全局命令叫 foc。
-
-**默认业务和存储 Compose 必须安装全局 foc，安装成功后才执行业务初始化。**
-安装器使用独立固定的已发布镜像，执行后退出。首次运行 foc 核验并登记当前部署；
-已有不同版本的受管理工具会被保留，普通升级按需自更新。旧 Compose 部署仍可用独立
-`compose.foc.yaml` 安装器接入有合法版本凭据的部署。
-不要复制一个宿主机服务、进入 certificate-agent 或覆盖 Bash 内建 fc。
-具体初装变量和碰撞拒绝规则见[完整手册](https://github.com/wongyiuming/FrontierCloud-Gin/blob/main/docs/operator-manual.md#global-host-command)。
-
-## 存储节点
-
-使用 `.env.storage.example` 和 `docker-compose.storage.yaml`，不叠加业务 Compose。
-Direct 为 HTTPS 443；Relay 显式选 relay、默认通信端口 8443，两者 HTTP-01 均临时使用 80。
-存储使用内嵌 SQLite，没有独立站点、Redis、MySQL、Nginx 或播放器。
-HTTPS 就绪后取得五分钟一次性配对包，在 Master Admin 导入并配置容量。
-
-已有节点必须保留身份、原数据库、密钥、关系和媒体挂载；不能删除后重新配对来冒充升级。
-详见[存储部署与交接](https://github.com/wongyiuming/FrontierCloud-Gin/blob/main/docs/storage-appliance.md)。
+用一次实际上传、访客播放和拖动进度检查服务。若安装中断，先查[[证书与排障|Operations-and-Troubleshooting]]，保留已生成的身份和数据。
