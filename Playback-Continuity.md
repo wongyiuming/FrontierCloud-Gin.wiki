@@ -1,18 +1,16 @@
-# 连续播放
+# MP3 连续播放与故障恢复
 
-兼容 MP3 通过一个 audio、一个 MediaSource、一个 audio/mpeg SourceBuffer 连播。
-自动跨曲只更新曲目、歌词、封面和计数，不重建播放器，不使用双播放器接力。
+兼容 MP3 共用一个音频元素、一个 MediaSource 和一个顺序追加的 SourceBuffer。跨曲时更新曲目和歌词。其他音频格式和视频受浏览器解码能力限制。
 
-长曲目不受原来的 128 MiB 文件总量限制。读取按块推进、按播放时钟背压，保留滚动缓冲，
-不把整首或整张专辑装进内存。浏览器配额不足时等待并重试原字节，不跳歌。
-断流从实际已读偏移重试；长时间无网可能用尽缓冲，但不能伪装成曲目正常结束。
+## 两种不同的缓存
 
-拖动到缓冲外使用同一曲目的 Range 重新定位，保留播放/暂停状态。
-不支持 MSE 的浏览器走单曲回退；非 MP3 的自动连续兼容性不由此承诺。
-视频解码取决于浏览器支持的封装/音视频编码，项目没有自动转码修复。
+- MSE 维持播放点附近的滚动缓冲，前后各约 30 秒。
+- Service Worker 在内存中优先缓存当前歌曲的密文，再用余量预取下一首兼容歌曲。密文总量上限为 32 MiB，每块有效五分钟。超过这些条件只保证按需滚动读取，无法保证整首离线播放。工作线程重启会丢弃缓存。
 
-加密曲目仍在浏览器逐块认证解密，长曲目修复不改变密钥和原文件边界。
-封面/标签是低优先级任务，不可延误媒体字节。
-歌词保持字号并自动换行；二级页面的返回手势按业务父级返回，不依赖浏览器历史。
+## 遇到中断时
 
-详细参数、错误和测试边界见[连续播放契约](https://github.com/wongyiuming/FrontierCloud-Gin/blob/main/docs/audio-continuous-stream.md)。
+Master 按已确认的策略本地签发密钥信封和读取凭证，签发时不探测存储节点。即使签发成功，读取未缓存分片仍依赖该节点。Direct 保持直读，Relay 保持经 Master 转发。原链路中断后播放器重试，缓冲耗尽时可能暂停，恢复后继续。密文复用仍需有效授权和 GCM 校验。
+
+排查时区分授权、分片下载、解密和媒体缓冲四个环节。用实际播放进度、跨曲和拖动结果验证恢复。快速切歌后应只听到新选择的曲目。
+
+[连续播放契约](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dd7f781fb079f25f8af16789ba027f8d5dab224c/docs/audio-continuous-stream.md) · [授权与解密](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dd7f781fb079f25f8af16789ba027f8d5dab224c/docs/browser-media-encryption.md)
