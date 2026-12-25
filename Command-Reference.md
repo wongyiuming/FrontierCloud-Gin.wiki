@@ -1,23 +1,30 @@
-# 常用命令
+# 常用命令与使用目录
 
-已登记部署的 Linux 宿主机：
+首次部署使用 [v1.0.0 安装命令](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dd7f781fb079f25f8af16789ba027f8d5dab224c/README.md)。以下命令在该步骤创建的角色目录内执行。保留镜像锁和项目名，不要单独指定主文件。
 
-| 输入 | 用途 |
-| --- | --- |
-| `foc` / `foc status` | 状态 |
-| `foc version` | 工具版本 |
-| `foc upgrade` | 自动选已发布版本，必要时自更新，再确认升级 |
-| `foc diagnose` / `foc logs` | 脱敏诊断、受限日志 |
-| `foc restart` | 固定镜像重启，不重新解析 latest |
-| `foc --directory /absolute/deployment status` | 同机多个部署时明确选择 |
+## 核对配置与运行状态
 
-包内二进制名 `./fc` 与全局入口 `foc` 有区别。不要在 Bash 中用裸 `fc` 代替 foc。
-首次安装需要 Compose 安装步骤，不能把“宿主机没有 foc”当成已登记部署。
+```bash
+docker compose config --images
+docker compose ps -a
+docker compose exec -T web /app/frontiercloud certificate-status </dev/null
+docker compose exec -T web /app/frontiercloud certificate-ready </dev/null
+```
 
-`self-update --revision`、精确选版、`upgrade plan/apply/resume/open`、备份验证、
-状态恢复和恢复集是可选或恢复入口，日常升级不需要复制这些参数。
-状态恢复和退役的身份/摘要确认仍有意义，无参数升级不取消这些独立保护。
+若证书仍在签发，稍后再次检查。主站还需用 HTTPS 登录并打开媒体目录。
 
-节点迁移、退役的 GUI 与 CLI 调用同一 Master 业务 API；CLI 凭据从标准输入读取，
-不放命令参数或 URL。证书控制命令只在 Compose 中运行，不安装宿主机证书服务。
-详见[完整命令和边界](https://github.com/wongyiuming/FrontierCloud-Gin/blob/main/docs/operator-manual.md)。
+## 启动同版本、镜像已在本机的项目
+
+```bash
+docker compose up -d --no-build --pull never --wait --wait-timeout 600
+```
+
+## 未配对的存储节点
+
+仅在私密终端生成配对包，五分钟内交给主站管理界面。
+
+```bash
+docker compose exec -T web /app/frontiercloud storage-pair </dev/null
+```
+
+[[证书与排障|Operations-and-Troubleshooting]] · [[重建与回退|Operator-Upgrades]]
