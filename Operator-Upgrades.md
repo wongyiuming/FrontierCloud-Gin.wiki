@@ -1,25 +1,16 @@
-# 日常 foc 升级
+# 已有部署的重建与回退
 
-已安装全局 foc 并登记部署的主机，登录后直接执行：
+本页保留原链接，方便旧书签访问。v1.0.0 使用固定版本的 Compose 项目，已移除宿主机升级工具和管理界面在线更新功能。首次安装见 [v1.0.0 安装命令](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dd7f781fb079f25f8af16789ba027f8d5dab224c/README.md)。
 
-```sh
-foc upgrade
-```
+## 同版本重启
 
-核对目标、数据库代际和状态备份空间，输入 `y`。无需复制版本号、计划文件、摘要或 NodeID。
-工具自动选择已审查且 CI、公开发布成功的 main 版本，必要时更新工具，再进行业务升级。
-Master、Direct、Relay 分别登录各自主机执行；没有整群自动升级。
+进入原项目目录。核对 `docker compose config --images` 与原记录一致，保留原始配置、项目名、身份密钥、数据和卷。按[[常用命令|Command-Reference]]启动。新建目录可能生成另一套身份，不能用来试探恢复。
 
-最新 main 仍在 CI、镜像编译或发布时，会说明阶段并尝试上一个已验证公开版本。
-已经是该版本就无需更新。网络、权限和完整性错误停止操作，不冒充“镜像尚未编译”。
+## 更换版本或主机
 
-更新顺序：来源与镜像校验 → 停写 → 状态恢复点 → 目标准备 → 托管读取验证 → 开放。
-媒体、歌词和录音正文不复制进升级备份，保留原挂载。代码回退不回退数据库 DDL。
-MySQL 还需要停止外部写入者并确认；工具不能替你证明外部程序已停止。
+1. 暂停写入。保存与原镜像匹配的 SQLite 一致性备份、媒体、身份、密钥、环境文件、Compose 文件和镜像摘要，先验证能够恢复。
+2. 在隔离的新项目中准备目标版本及匹配数据。先核对数据库结构和身份，避免两套实例同时写入。不同版本没有自动数据库升级路径。
+3. 核实 HTTPS、管理员登录、节点关系、读写、播放和拖动进度，再开放写入。
+4. 若失败，保持停写，停止新实例，恢复旧配置、旧镜像及其配套数据快照。不要让旧程序打开不兼容的数据库，也不要执行 `down -v`。
 
-中断后重输 `foc upgrade`，优先继续已记录且可恢复的目标。失败封闭、受控恢复和未知锁
-需要检查，不会自动恢复旧数据库或强行开放。新增服务、挂载、环境配置不在普通镜像升级范围。
-
-旧工具不支持无参数升级时，才需要一次明确版本的 `foc self-update --revision FULL_PUBLISHED_MAIN_SHA`。
-精确选版和分阶段命令属于可选高级操作，见[源码升级契约](https://github.com/wongyiuming/FrontierCloud-Gin/blob/main/docs/operator-upgrade.md)。
-首次全局安装见 [[安装与配置|Deployment-and-Configuration]]。
+[完整重建与回退步骤](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dd7f781fb079f25f8af16789ba027f8d5dab224c/docs/compose-rebuild.md) · [[发布与数据库|Release-and-Database-Migrations]]
