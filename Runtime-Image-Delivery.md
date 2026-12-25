@@ -1,19 +1,10 @@
-# 公开镜像发布
+# 发布镜像与 Compose 文件
 
-公开产品镜像为 `ghcr.io/wongyiuming/frontiercloud-gin-web` 和
-`ghcr.io/wongyiuming/frontiercloud-gin-nginx`。Web 同时包含 Go 业务、证书控制器和运维包。
-没有 updater、格式转换器或部署控制器镜像依赖。
+[v1.0.0](https://github.com/wongyiuming/FrontierCloud-Gin/releases/tag/v1.0.0) 的发布提交是 `b404ad47aaa6a0b582945643a7169aa3344f936b`。新主机请复制 [v1.0.0 安装命令](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dd7f781fb079f25f8af16789ba027f8d5dab224c/README.md) 的第一个代码块。无需克隆 Git 仓库或在服务器上编译。
 
-main 的精确源码 CI 成功后，可信发布计划验证来源；无包写权限的 job 编译，
-独立发布 job 校验 OCI、来源、平台和数据库代际再发布不可变 SHA 镜像。
-全部要求的组件成功后才推进已验证 latest。别名跨组件不是原子事务。
+1. 主站下载该提交的 `docker-compose.yaml`，存储下载 `docker-compose.storage.yaml`。命令把选中的文件保存为 `compose.yaml` 并校验 SHA-256。
+2. `FRONTIERCLOUD_REVISION` 使用完整发布提交。主站从 GHCR 拉取 Web、Nginx，从 Docker Hub 拉取 Redis、coturn。两个存储角色使用相同版本的 Web 镜像。
+3. Compose 将解析出的镜像摘要写入 `compose.override.yaml`。核对 [发布摘要表](https://github.com/wongyiuming/FrontierCloud-Gin/blob/dd7f781fb079f25f8af16789ba027f8d5dab224c/docs/public-image-delivery.md) 后再拉取和启动。摘要不一致时应停止并核实发布记录。
+4. 后续在该目录运行 `docker compose config --images` 检查解析结果。保留两个 YAML、环境文件以及运行所需数据和卷。只传一个 `-f` 会跳过覆盖文件。
 
-首次安装可发现 latest；foc 升级验证后固定具体版本和 Digest。
-重启不重新解析 latest。拉取/权限/完整性失败就停止，不现场源码编译。
-镜像成功不等于生产已更新，也不证明真实节点/浏览器验收已执行。
-
-PR5 专用 bootstrap 工作流和驱动已删除，只保留历史证据；不能用于新 PR 绕过审查或 CI。
-旧签名 CD 接收链路不再部署；临时 staging 和生产更新各自独立授权。
-
-详见[当前镜像契约](https://github.com/wongyiuming/FrontierCloud-Gin/blob/main/docs/public-image-delivery.md)。历史 Digest 与发布实录见
-[[旧镜像发布记录|Historical-Runtime-Image-Delivery]]，不可直接作为本次升级目标。
+发布新镜像不会自动修改运行中的主机。已有部署见[[重建与回退|Operator-Upgrades]]。
